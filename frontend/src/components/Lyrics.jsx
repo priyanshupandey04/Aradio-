@@ -26,6 +26,7 @@ import {
   Type,
 } from "lucide-react";
 import { PlayerFunctionsContext } from "@/contexts/playerFunctions";
+import API_URL from "../../config/api";
 
 const GOLD = "#DEC35F";
 const EASE = [0.22, 1, 0.36, 1];
@@ -224,7 +225,7 @@ const Lyrics = ({ title, artist, lyrics: propLyrics, palette = [] }) => {
     queryKey: ["lyrics", title, artist],
     queryFn: async () => {
       const response = await fetch(
-        `http://localhost:5000/api/v1/detail/lyrics?title=${encodeURIComponent(
+        `${API_URL}/api/v1/detail/lyrics?title=${encodeURIComponent(
           title,
         )}&artist=${encodeURIComponent(artist)}`,
       );

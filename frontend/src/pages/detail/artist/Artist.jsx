@@ -13,8 +13,9 @@ import {
   DialogTitle,
   DialogDescription,
 } from "../../../components/ui/dialog";
+import API_URL from "../../../../config/api";
 
-const API = "http://localhost:5000/api/v1/detail";
+const API = `${API_URL}/api/v1/detail`;
 
 /* Reusable, lightweight collection card */
 const CollectionCard = memo(function CollectionCard({

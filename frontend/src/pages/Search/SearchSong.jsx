@@ -2,6 +2,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import React, { useCallback, useEffect, useMemo } from "react";
 import { RefreshCw, SearchX } from "lucide-react";
 import VirtualSongList from "../../components/VirtualList";
+import API_URL from "../../../config/api";
 
 const GOLD = "#DEC35F";
 
@@ -48,7 +49,7 @@ const SearchSong = React.memo(({ queryFromURL, setCorrectedQuery }) => {
 
     queryFn: async ({ pageParam }) => {
       const response = await fetch(
-        `http://localhost:5000/api/v1/search/song/?q=${encodeURIComponent(
+        `${API_URL}/api/v1/search/song/?q=${encodeURIComponent(
           queryFromURL,
         )}&token=${encodeURIComponent(pageParam || "")}`,
       );

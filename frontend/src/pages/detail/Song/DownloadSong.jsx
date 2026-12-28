@@ -9,12 +9,13 @@ import {
   Headphones,
   WifiOff,
 } from "lucide-react";
+import API_URL from "../../../../config/api";
 
 /* ------------------------------------------------------------------ */
 /* Config                                                              */
 /* ------------------------------------------------------------------ */
 // Backend ka address (phone se test karna ho to yahan laptop ka IP daalo)
-const BACKEND_URL = "http://localhost:5000";
+const BACKEND_URL = `${API_URL}`;
 
 const GOLD = "#DEC35F";
 const IVORY = "#FFF8EB";

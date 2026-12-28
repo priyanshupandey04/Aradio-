@@ -24,6 +24,7 @@ import {
 import SongSearchCard from "../../Search/SongSearchCard";
 import { QueueContext } from "../../../contexts/queueContext";
 import { SongActionContext } from "../../../contexts/songActionContext";
+import API_URL from "../../../../config/api";
 
 const GOLD = "#DEC35F";
 const EASE = [0.22, 1, 0.36, 1];
@@ -366,7 +367,7 @@ const PlayList = React.memo(() => {
 
   const fetchPlayList = async (pageParam) => {
     const response = await fetch(
-      `http://localhost:5000/api/v1/detail/playlist`,
+      `${API_URL}/api/v1/detail/playlist`,
       {
         method: "POST",
         headers: {
@@ -435,7 +436,7 @@ const PlayList = React.memo(() => {
 
     queryFn: async () => {
       const response = await fetch(
-        `http://localhost:5000/api/v1/detail/playlistRecommendations/${playListId}`,
+        `${API_URL}/api/v1/detail/playlistRecommendations/${playListId}`,
       );
 
       const data = await response.json();

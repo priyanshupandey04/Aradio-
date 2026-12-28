@@ -2,6 +2,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import React, { useCallback, useEffect, useMemo } from "react";
 import { RefreshCw, SearchX } from "lucide-react";
 import VirtualSongList from "../../components/VirtualList";
+import API_URL from "../../../config/api";
 
 const GOLD = "#DEC35F";
 
@@ -47,7 +48,7 @@ const SearchFeaturedPlayLists = React.memo(
 
       queryFn: async ({ pageParam }) => {
         const response = await fetch(
-          `http://localhost:5000/api/v1/search/featuredPlaylists`,
+          `${API_URL}/api/v1/search/featuredPlaylists`,
           {
             method: "POST",
             headers: {

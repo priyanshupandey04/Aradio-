@@ -5,7 +5,7 @@ import React, {
   useMemo,
   useCallback,
 } from "react";
-
+import API_URL from "../../config/api";
 import { PlayerFunctionsContext } from "../contexts/playerFunctions";
 import { SongActionContext } from "../contexts/songActionContext";
 import { QueueContext } from "../contexts/queueContext";
@@ -63,7 +63,7 @@ const MusicProvider = ({ children }) => {
       });
 
       const response = await fetch(
-        "http://localhost:5000/api/v1/detail/song/next",
+        `${API_URL}/api/v1/detail/song/next`,
         {
           method: "POST",
           headers: {
@@ -142,7 +142,7 @@ const MusicProvider = ({ children }) => {
     );
 
     const response = await fetch(
-      `http://localhost:5000/api/v1/detail/playlist`,
+      `${API_URL}/api/v1/detail/playlist`,
       {
         method: "POST",
         headers: {
@@ -309,7 +309,7 @@ const MusicProvider = ({ children }) => {
 
     queryFn: async () => {
       const response = await fetch(
-        `http://localhost:5000/api/v1/detail/song/${videoId}`,
+        `${API_URL}/api/v1/detail/song/${videoId}`,
       );
       const data = await response.json();
 

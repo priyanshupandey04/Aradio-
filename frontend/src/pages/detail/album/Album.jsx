@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import { QueueContext } from "../../../contexts/queueContext";
 import { SongActionContext } from "../../../contexts/songActionContext";
+import API_URL from "../../../../config/api";
 
 const GOLD = "#DEC35F";
 const EASE = [0.22, 1, 0.36, 1];
@@ -765,7 +766,7 @@ const Album = () => {
     staleTime: 10 * 60 * 60 * 1000,
     queryFn: async () => {
       const res = await fetch(
-        `http://localhost:5000/api/v1/detail/album/${encodeURIComponent(albumId)}`,
+        `${API_URL}/api/v1/detail/album/${encodeURIComponent(albumId)}`,
       );
       const result = await res.json();
 

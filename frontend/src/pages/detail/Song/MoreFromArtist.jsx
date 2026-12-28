@@ -7,8 +7,9 @@ import { ArrowUpRight, Disc3, Mic2 } from "lucide-react";
 import { SongActionContext } from "../../../contexts/songActionContext";
 import SongSearchCard from "../../Search/SongSearchCard";
 import { maxChar } from "../../../utils/maxChar";
+import API_URL from "../../../../config/api";
 
-const API = "http://localhost:5000/api/v1/detail";
+const API = `${API_URL}/api/v1/detail`;
 
 const GOLD = "#DEC35F";
 const IVORY = "#FFF8EB";

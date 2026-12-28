@@ -43,6 +43,7 @@ import SearchArtists from "./SearchArtists";
 import SearchAlbum from "./SearchAlbum";
 import SearchPlayLists from "./SearchPlayLists";
 import SearchFeaturedPlayLists from "./SearchFeaturedPlayLists";
+import API_URL from "../../../config/api";
 
 /* ------------------------------------------------------------------ */
 /* Design tokens                                                       */
@@ -652,7 +653,7 @@ const Search = () => {
 
     queryFn: async () => {
       const response = await fetch(
-        `http://localhost:5000/api/v1/search/searchSuggestions?q=${encodeURIComponent(
+        `${API_URL}/api/v1/search/searchSuggestions?q=${encodeURIComponent(
           suggestionSearch,
         )}`,
       );
