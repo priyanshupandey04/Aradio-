@@ -1,0 +1,87 @@
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowUpRight, ListMusic } from "lucide-react";
+
+const GOLD = "#DEC35F";
+
+const PlayListSearchCard = React.memo(({ playList }) => {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  const id = playList?.id;
+  const title = playList?.title || "Untitled playlist";
+  const author = playList?.author?.name;
+
+  // Backend sends 16:9 video frames, largest first: [853w, 800w, 400w].
+  // The 400px one is plenty for a 112px wide thumbnail.
+  const thumbs = playList?.thumbnail || [];
+  const imageUrl =
+    thumbs[thumbs.length - 1]?.url || thumbs[1]?.url || thumbs[0]?.url;
+
+  const content = (
+    <>
+      {/* gold accent bar on hover */}
+      <span
+        aria-hidden="true"
+        className="absolute left-0 top-1/2 h-0 w-[3px] -translate-y-1/2 rounded-full bg-[#DEC35F] transition-all duration-200 group-hover:h-8"
+      />
+
+      {/* 16:9 thumbnail */}
+      <span className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#181818] ring-1 ring-white/10">
+        {imageUrl && !imgFailed ? (
+          <img
+            src={imageUrl}
+            alt={title}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            draggable={false}
+            onError={() => setImgFailed(true)}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+          />
+        ) : (
+          <ListMusic size={24} className="text-white/25" />
+        )}
+      </span>
+
+      <span className="min-w-0 flex-1">
+        <span className="line-clamp-2 break-words text-[15px] font-semibold leading-snug text-white/95 transition-colors group-hover:text-white">
+          {title}
+        </span>
+
+        {author && (
+          <span className="mt-0.5 block truncate text-xs text-white/45 sm:text-[13px]">
+            {author}
+          </span>
+        )}
+      </span>
+
+      <span
+        className="hidden shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold sm:inline-block"
+        style={{ color: GOLD, borderColor: "rgba(222,195,95,0.35)" }}
+      >
+        Playlist
+      </span>
+
+      <ArrowUpRight
+        size={18}
+        className="mr-1 hidden shrink-0 text-white/25 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#DEC35F] sm:block"
+      />
+    </>
+  );
+
+  const cardClass =
+    "group relative flex h-20 w-full cursor-pointer items-center gap-4 rounded-xl px-3 transition-colors duration-150 hover:bg-white/[0.06] active:bg-white/[0.09] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEC35F]/70";
+
+  // No id means there is nowhere to go, so render a plain row.
+  if (!id) return <div className={cardClass}>{content}</div>;
+
+  return (
+    <Link to={`/playlist/${encodeURIComponent(id)}`} className={cardClass}>
+      {content}
+    </Link>
+  );
+});
+
+PlayListSearchCard.displayName = "PlayListSearchCard";
+
+export default PlayListSearchCard;
