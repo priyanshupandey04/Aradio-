@@ -12,7 +12,7 @@ import {
 
 import FullMusicPlayer from "../../../components/FullMusicPlayer";
 import UpNext from "./UpNext";
-import Lyrics from "@/components/Lyrics";
+import Lyrics from "./ExpandableLyrics";
 
 import { SongActionContext } from "../../../contexts/songActionContext";
 import { QueueContext } from "../../../contexts/queueContext";
