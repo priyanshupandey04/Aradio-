@@ -229,17 +229,23 @@ const FullMusicPlayer = ({ songId, playListId }) => {
           className="pointer-events-none absolute inset-x-8 top-0 z-0 hidden h-px bg-gradient-to-r from-transparent via-[#DEC35F]/60 to-transparent sm:block"
         />
 
+        {/* Phone only: soft shade so the text and controls stand out */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-transparent via-black/15 to-black/60 sm:hidden"
+        />
+
         {/* ---------------- Artwork ---------------- */}
         <div className="flex flex-1 sm:h-[60%] sm:flex-none w-full shrink-0 items-center justify-center overflow-hidden px-6 pt-10 pb-4 max-sm:flex-none max-sm:overflow-visible max-sm:px-5 max-sm:py-0 sm:px-3 sm:pt-3 sm:pb-0">
           <motion.div
             animate={{ scale: isPlaying ? 1 : 0.94 }}
             transition={{ type: "spring", stiffness: 160, damping: 20 }}
-            className="relative aspect-square w-full max-w-[340px] sm:aspect-auto sm:h-[90%] sm:w-[60%] sm:max-w-none max-sm:w-[min(100%,calc(92svh-310px))] max-sm:max-w-none"
+            className="relative aspect-square w-full max-w-[340px] sm:aspect-auto sm:h-[90%] sm:w-[60%] sm:max-w-none max-sm:w-[min(88%,calc(92svh-330px))] max-sm:max-w-none"
           >
             {/* breathing glow while playing */}
             <motion.div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-5 rounded-[28px] blur-2xl"
+              className="pointer-events-none absolute -inset-5 rounded-[28px] blur-2xl max-sm:hidden"
               style={{ backgroundColor: "rgba(222,195,95,0.38)" }}
               animate={
                 isPlaying
