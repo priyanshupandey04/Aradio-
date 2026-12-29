@@ -10,6 +10,7 @@ import {
   RotateCw,
   Music2,
   LoaderCircle,
+  ChevronDown,
 } from "lucide-react";
 
 import { PlayerFunctionsContext } from "../contexts/playerFunctions";
@@ -23,7 +24,7 @@ const EASE = [0.22, 1, 0.36, 1];
 
 // Full-screen edge-to-edge on mobile (Spotify-style), floating card on tablet/desktop
 const SHELL_CLASS =
-  "relative z-10 mx-0 flex h-full w-full flex-col overflow-hidden rounded-none border-0 bg-[#100E09] text-white sm:mx-5 sm:h-[90%] sm:rounded-2xl sm:border sm:border-white/10 sm:shadow-[0_20px_70px_rgba(0,0,0,0.35)] lg:w-[70%]";
+  "relative z-10 mx-0 flex h-full w-full flex-col overflow-hidden rounded-none border-0 bg-[#100E09] text-white sm:mx-5 sm:h-[90%] sm:rounded-2xl sm:border sm:border-white/10 sm:shadow-[0_20px_70px_rgba(0,0,0,0.35)] lg:w-[70%] max-sm:rounded-[28px] max-sm:border max-sm:border-white/10 max-sm:shadow-[0_18px_40px_rgba(0,0,0,0.45)]";
 
 const FONT_STYLE = {
   fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
@@ -230,11 +231,11 @@ const FullMusicPlayer = ({ songId, playListId }) => {
         />
 
         {/* ---------------- Artwork ---------------- */}
-        <div className="flex flex-1 sm:h-[60%] sm:flex-none w-full shrink-0 items-center justify-center overflow-hidden px-6 pt-10 pb-4 sm:px-3 sm:pt-3 sm:pb-0">
+        <div className="flex flex-1 sm:h-[60%] sm:flex-none w-full shrink-0 items-center justify-center overflow-hidden px-6 pt-10 pb-4 max-sm:min-h-0 max-sm:shrink max-sm:px-8 max-sm:pb-2 max-sm:pt-[max(1.25rem,env(safe-area-inset-top))] max-sm:[container-type:size] sm:px-3 sm:pt-3 sm:pb-0">
           <motion.div
             animate={{ scale: isPlaying ? 1 : 0.94 }}
             transition={{ type: "spring", stiffness: 160, damping: 20 }}
-            className="relative aspect-square w-full max-w-[340px] sm:aspect-auto sm:h-[90%] sm:w-[60%] sm:max-w-none"
+            className="relative aspect-square w-full max-w-[340px] sm:aspect-auto sm:h-[90%] sm:w-[60%] sm:max-w-none max-sm:w-[min(100cqw,100cqh)] max-sm:max-w-none"
           >
             {/* breathing glow while playing */}
             <motion.div
@@ -272,7 +273,11 @@ const FullMusicPlayer = ({ songId, playListId }) => {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.7, ease: EASE }}
-                    className="absolute inset-0 h-full w-full object-cover object-center"
+                    className={`absolute inset-0 h-full w-full object-cover object-center ${
+                      thumbQuality === "hqdefault"
+                        ? "max-sm:-top-[17%] max-sm:h-[134%]"
+                        : ""
+                    }`}
                   />
                 ) : (
                   <div className="absolute inset-0 flex items-center justify-center text-white/30">
@@ -291,7 +296,7 @@ const FullMusicPlayer = ({ songId, playListId }) => {
         </div>
 
         {/* ---------------- Details + controls ---------------- */}
-        <section className="relative flex min-h-0 flex-none sm:flex-1 flex-col justify-end sm:justify-start px-6 pb-10 sm:px-3 sm:pb-3">
+        <section className="relative flex min-h-0 flex-none sm:flex-1 flex-col justify-end sm:justify-start px-6 pb-10 sm:px-3 sm:pb-3 max-sm:pb-4">
           {/* Song title (re-animates on change) */}
           <AnimatePresence mode="wait" initial={false}>
             <motion.h1
@@ -300,14 +305,14 @@ const FullMusicPlayer = ({ songId, playListId }) => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.3, ease: EASE }}
-              className="mt-1.5 w-full shrink-0 break-words px-0 sm:px-1 text-center text-[22px] font-extrabold leading-snug tracking-[-0.02em] text-[#FFF8EB] sm:text-2xl"
+              className="mt-1.5 w-full shrink-0 break-words px-0 sm:px-1 text-center text-[22px] font-extrabold leading-snug tracking-[-0.02em] text-[#FFF8EB] sm:text-2xl max-sm:text-[21px]"
             >
               {maxChar(songData?.title, 30) || "Unknown track"}
             </motion.h1>
           </AnimatePresence>
 
           {/* Artists */}
-          <div className="mt-1 shrink-0 text-center text-[13px] sm:text-sm font-medium leading-relaxed text-white/65">
+          <div className="mt-1 shrink-0 text-center text-[13px] sm:text-sm font-medium leading-relaxed text-white/65 max-sm:text-sm">
             {artists.map((artist, index) => {
               const artistId = artist?.browseId || artist?.id;
 
@@ -332,7 +337,7 @@ const FullMusicPlayer = ({ songId, playListId }) => {
           </div>
 
           {/* Progress bar with golden glow */}
-          <div className="mt-6 sm:mt-3 shrink-0 px-0 sm:px-2">
+          <div className="mt-4 sm:mt-3 shrink-0 px-0 sm:px-2">
             <input
               type="range"
               min="0"
@@ -363,7 +368,7 @@ const FullMusicPlayer = ({ songId, playListId }) => {
           </div>
 
           {/* Playback controls */}
-          <div className="mt-4 sm:mt-2 flex shrink-0 items-center justify-between sm:justify-center gap-1 pb-1 sm:gap-3">
+          <div className="mt-2 flex shrink-0 items-center justify-between sm:justify-center gap-1 pb-1 sm:gap-3">
             <IconButton
               onClick={() => playPrevSong()}
               disabled={!isReady || !duration}
@@ -458,6 +463,11 @@ const FullMusicPlayer = ({ songId, playListId }) => {
             >
               <SkipForward size={22} className="sm:h-[19px] sm:w-[19px]" strokeWidth={1.8} />
             </IconButton>
+          </div>
+          {/* Phone only: shows there is more below the player */}
+          <div className="mt-2 flex shrink-0 flex-col items-center text-xs font-medium text-white/55 sm:hidden">
+            <span>Scroll for lyrics and song info</span>
+            <ChevronDown size={16} aria-hidden="true" className="animate-bounce" style={{ color: goldenColor }} />
           </div>
         </section>
 

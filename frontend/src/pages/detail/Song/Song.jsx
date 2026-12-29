@@ -312,20 +312,32 @@ const Song = React.memo(() => {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className="relative h-full min-h-screen overflow-x-hidden text-white antialiased selection:bg-[#DEC35F]/30 scrollbar-thin scrollbar-thumb-[#DEC35F]"
+        className="song-page relative h-full min-h-screen overflow-x-hidden text-white antialiased selection:bg-[#DEC35F]/30 scrollbar-thin scrollbar-thumb-[#DEC35F]"
         style={pageStyle}
       >
         {/* Zero padding on mobile so the player is truly edge-to-edge */}
+        {/* Phone-only font; tablet and laptop keep their fonts */}
+        <style>{`
+          @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap");
+
+          @media (max-width: 639px) {
+            .song-page,
+            .song-page * {
+              font-family: "Outfit", ui-sans-serif, system-ui, sans-serif !important;
+            }
+          }
+        `}</style>
+
         <main className="relative z-10 p-0 sm:p-7">
           {/* ---------------- TOP: PLAYER + LYRICS ---------------- */}
-          <section className="flex min-w-0 flex-col gap-6 lg:h-[85vh] lg:flex-row">
+          <section className="flex min-w-0 flex-col gap-6 max-sm:gap-3 lg:h-[85vh] lg:flex-row">
             {/* LEFT PLAYER: full screen height on mobile, unchanged on desktop */}
-            <div className="flex h-[100dvh] w-full shrink-0 items-center justify-center sm:h-[80vh] lg:h-full lg:w-[45%]">
+            <div className="flex h-[92svh] w-full shrink-0 items-center justify-center sm:h-[80vh] lg:h-full lg:w-[45%] max-sm:min-h-[520px] max-sm:p-1.5">
               <FullMusicPlayer songId={songId} playListId={playListId} />
             </div>
 
             {/* RIGHT: title + lyrics (side padding restored on mobile) */}
-            <div className="flex min-w-0 flex-1 flex-col px-4 sm:px-0 lg:h-[95%] lg:pr-20">
+            <div className="flex min-w-0 flex-1 flex-col px-2 sm:px-0 lg:h-[95%] lg:pr-20">
               <header className="mb-4 shrink-0 border-b border-white/10 pb-5 text-center lg:text-left">
                 <p
                   className="mb-3 flex items-center justify-center gap-3 text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] lg:justify-start"
@@ -343,13 +355,13 @@ const Song = React.memo(() => {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, ease: EASE }}
-                  className="line-clamp-2 break-words text-xl font-extrabold leading-[1.15] tracking-[-0.03em] text-[#FFF8EB] [text-wrap:balance] sm:text-3xl xl:text-4xl"
+                  className="line-clamp-2 break-words text-[22px] font-extrabold leading-[1.15] tracking-[-0.03em] text-[#FFF8EB] [text-wrap:balance] sm:text-3xl xl:text-4xl"
                 >
                   {songData?.title || "Current track"}
                 </motion.h1>
 
                 {artists.length > 0 && (
-                  <p className="mt-2 text-xs sm:text-base text-white/65">
+                  <p className="mt-2 text-sm sm:text-base text-white/65">
                     {artists.map((artist, i) => {
                       const id = artist?.browseId || artist?.id;
 
@@ -406,7 +418,7 @@ const Song = React.memo(() => {
                   className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[#DEC35F]/50 to-transparent"
                 />
 
-                <div className="relative z-10 h-96 min-h-0 lg:h-full">
+                <div className="relative z-10 h-96 min-h-0 lg:h-full max-sm:text-center max-sm:[&_*]:!text-center">
                   <Lyrics
                     title={songData?.title}
                     artist={artists[0]?.name}
@@ -418,7 +430,7 @@ const Song = React.memo(() => {
             </div>
           </section>
 
-          <div className="px-4 sm:px-0">
+          <div className="px-2 sm:px-0">
             <MoreFromArtist
               artistId={artists[0]?.id}
               artistName={artists[0]?.name}
@@ -428,7 +440,7 @@ const Song = React.memo(() => {
           </div>
 
           {/* ---------------- TRACK INFORMATION ---------------- */}
-          <section className="mt-12 px-4 sm:px-0 lg:px-20">
+          <section className="mt-12 px-2 sm:px-0 lg:px-20">
             <SectionHeader
               eyebrow="Credits & discovery"
               title="Behind the track"
@@ -567,7 +579,7 @@ const Song = React.memo(() => {
             </motion.div>
           </section>
 
-          <div className="px-4 sm:px-0">
+          <div className="px-2 sm:px-0">
             <DownloadSong
               songId={songId}
               title={songData?.title}
@@ -579,14 +591,14 @@ const Song = React.memo(() => {
           </div>
 
           {/* ---------------- CURATED QUEUE ---------------- */}
-          <section className="mb-6 mt-14 px-4 sm:px-0 lg:px-20">
+          <section className="mb-6 mt-14 px-2 sm:px-0 lg:px-20">
             <SectionHeader
               eyebrow="Up next"
               title="Curated Queue"
               subtitle="Songs that follow this one."
             />
 
-            <div className="relative overflow-hidden rounded-2xl sm:rounded-[24px] border border-white/10 bg-black/25 p-3.5 sm:p-6">
+            <div className="relative overflow-hidden rounded-2xl sm:rounded-[24px] border border-white/10 bg-black/25 p-3.5 sm:p-6 max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:p-0">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0"

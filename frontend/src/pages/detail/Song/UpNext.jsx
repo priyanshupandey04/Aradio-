@@ -1,23 +1,88 @@
-import React, { useContext } from "react";
-import {
-  Music2,
-  Sparkles,
-  LoaderCircle,
-  AlertCircle,
-  ArrowDown,
-  ListMusic,
-  Play,
-} from "lucide-react";
+import React, { useContext, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { Sparkles, LoaderCircle, AlertCircle, Play } from "lucide-react";
 
-import SongSearchCard from "../../Search/SongSearchCard";
 import { QueueContext } from "../../../contexts/queueContext";
 import { SongActionContext } from "../../../contexts/songActionContext";
 
 const GOLD = "#DEC35F";
 
+const textOf = (value) =>
+  typeof value === "string" ? value : value?.text || "";
+
+const thumbnailOf = (song) => {
+  const value = song?.thumbnail || song?.thumbnails;
+  if (typeof value === "string") return value;
+  if (Array.isArray(value) && value.length) return value[value.length - 1]?.url;
+  return value?.url || `https://i.ytimg.com/vi/${song?.id}/mqdefault.jpg`;
+};
+
+const artistsOf = (song) => {
+  const value = song?.artists || song?.artist || [];
+  return (Array.isArray(value) ? value : [value])
+    .map((a) =>
+      typeof a === "string"
+        ? { name: a }
+        : { name: a?.name || a?.text, id: a?.browseId || a?.id },
+    )
+    .filter((a) => a.name);
+};
+
+/* Scrolls on phone and tablet, only when the text does not fit */
+const Marquee = ({ children, className = "" }) => {
+  const boxRef = useRef(null);
+  const textRef = useRef(null);
+  const [shift, setShift] = useState(0);
+
+  useEffect(() => {
+    const measure = () => {
+      if (!boxRef.current || !textRef.current) return;
+      const extra = textRef.current.scrollWidth - boxRef.current.clientWidth;
+      setShift(extra > 2 ? extra : 0);
+    };
+
+    measure();
+    document.fonts?.ready.then(measure);
+    const observer = new ResizeObserver(measure);
+    observer.observe(boxRef.current);
+    return () => observer.disconnect();
+  }, [children]);
+
+  return (
+    <div
+      ref={boxRef}
+      className={`overflow-hidden whitespace-nowrap ${className}`}
+    >
+      <span
+        ref={textRef}
+        className={`inline-block lg:block lg:truncate ${shift ? "queue-marquee" : ""}`}
+        style={{
+          "--shift": `-${shift}px`,
+          "--time": `${Math.max(6, shift / 18)}s`,
+        }}
+      >
+        {children}
+      </span>
+    </div>
+  );
+};
+
+const Status = ({ icon: Icon, title, message, spin, color = GOLD }) => (
+  <div className="flex min-w-0 items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-6">
+    <Icon
+      size={24}
+      className={`shrink-0 ${spin ? "animate-spin" : ""}`}
+      style={{ color }}
+    />
+    <div className="min-w-0">
+      <h3 className="text-base font-semibold text-white/90">{title}</h3>
+      <p className="mt-1 break-words text-sm text-white/50">{message}</p>
+    </div>
+  </div>
+);
+
 const UpNext = ({ id }) => {
-  const { loadSong, loadMorePlayListSongs } =
-    useContext(SongActionContext);
+  const { loadSong } = useContext(SongActionContext);
 
   const {
     queue,
@@ -29,15 +94,7 @@ const UpNext = ({ id }) => {
     deleteSongFromQueue,
   } = useContext(QueueContext);
 
-  console.log("UpNext Rendered", {
-    id,
-    playListId,
-    queue,
-  });
-
   const handleClick = (songId) => {
-    console.log("Playing song:", songId);
-
     deleteSongFromQueue(songId);
 
     // Preserve existing URL synchronization.
@@ -52,166 +109,140 @@ const UpNext = ({ id }) => {
 
     window.history.replaceState(window.history.state, "", url);
 
-    // Preserve existing player update.
-    console.log(
-      "UPNEXT: loadSong called with songId:",
-      songId,
-      "and playListId:",
-      playListId,
-    );
-
     loadSong(songId, playListId);
   };
 
-  // Loading state
   if (playListFetching || playListLoading) {
     return (
-      <section className="relative overflow-hidden rounded-2xl border border-dashed border-white/[0.13] bg-white/[0.02] p-6 sm:p-8">
-        <div className="flex min-w-0 items-center gap-4">
-          <div
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
-            style={{
-              color: GOLD,
-              backgroundColor: `${GOLD}12`,
-            }}
-          >
-            <LoaderCircle size={23} className="animate-spin" />
-          </div>
-
-          <div className="min-w-0">
-            <h3 className="text-base font-semibold text-white/90">
-              Curating your next chapter
-            </h3>
-
-            <p className="mt-1 text-sm leading-relaxed text-white/45">
-              New recommendations are being fetched.
-            </p>
-          </div>
-        </div>
-      </section>
+      <Status
+        icon={LoaderCircle}
+        spin
+        title="Loading your queue"
+        message="New recommendations are being fetched."
+      />
     );
   }
 
-  // Error state
   if (playListError) {
     return (
-      <section className="rounded-2xl border border-dashed border-red-300/20 bg-red-400/[0.035] p-6 sm:p-8">
-        <div className="flex items-start gap-4">
-          <AlertCircle
-            size={23}
-            className="mt-0.5 shrink-0 text-red-300"
-          />
-
-          <div className="min-w-0">
-            <h3 className="text-base font-semibold text-white/90">
-              Unable to load your queue
-            </h3>
-
-            <p className="mt-1 break-words text-sm text-white/45">
-              {String(playListErrorData || "Please try again later.")}
-            </p>
-          </div>
-        </div>
-      </section>
+      <Status
+        icon={AlertCircle}
+        color="#FCA5A5"
+        title="Unable to load your queue"
+        message={String(playListErrorData || "Please try again later.")}
+      />
     );
   }
 
-  const hasSongs = Boolean(queue?.length);
+  if (!queue?.length) {
+    return (
+      <Status
+        icon={Sparkles}
+        title="Your queue is empty"
+        message="Recommended songs will appear here."
+      />
+    );
+  }
 
   return (
-    <section className="min-w-0 text-white">
-      {/* Queue status heading */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.08]"
-            style={{
-              color: GOLD,
-              backgroundColor: `${GOLD}0A`,
-            }}
-          >
-            <ListMusic size={20} strokeWidth={1.7} />
-          </div>
+    <div className="min-w-0 text-white">
+      <p className="mb-3 text-center text-sm font-medium text-white/50 lg:text-right">
+        {queue.length} {queue.length === 1 ? "track" : "tracks"}
+      </p>
 
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">
-              YOUR PLAYLIST
-            </p>
+      <ul className="space-y-2">
+        {queue.map((song) => {
+          const title = textOf(song.title) || "Unknown track";
+          const artists = artistsOf(song);
+          const duration = textOf(song.duration);
 
-            <h3 className="mt-1 text-base font-semibold">
-              Up next
-            </h3>
-          </div>
-        </div>
-
-        <span className="rounded-full border border-white/[0.09] bg-white/[0.035] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white/50">
-          {queue?.length || 0} tracks
-        </span>
-      </div>
-
-      {/* Inner dotted glass container */}
-      <div className="rounded-[22px] border border-dashed border-white/[0.13] bg-white/[0.018] p-3 sm:p-4">
-        {hasSongs ? (
-          <div className="space-y-2">
-            {queue.map((song, index) => (
+          return (
+            <li key={song.id}>
               <div
-                key={song.id}
-                className="group relative flex min-w-0 items-center gap-3 overflow-hidden rounded-2xl border border-transparent p-2 transition duration-200 hover:border-white/[0.09] hover:bg-white/[0.045] sm:gap-4 sm:p-3"
+                role="button"
+                tabIndex={0}
+                aria-label={`Play ${title}`}
+                onClick={() => handleClick(song.id)}
+                onKeyDown={(e) => {
+                  if (e.target !== e.currentTarget) return;
+                  if (e.key !== "Enter" && e.key !== " ") return;
+                  e.preventDefault();
+                  handleClick(song.id);
+                }}
+                className="group flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.035] p-2 transition hover:border-[#DEC35F]/40 hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEC35F]/70 active:scale-[0.985] sm:gap-5 sm:p-3 lg:gap-4"
               >
-                <span className="w-5 shrink-0 text-center text-[10px] font-semibold tabular-nums text-white/30 transition-colors group-hover:text-[#DEC35F]">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
+                <img
+                  src={thumbnailOf(song)}
+                  alt=""
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  draggable={false}
+                  className="h-[68px] w-[68px] shrink-0 rounded-xl object-cover shadow-[0_6px_18px_rgba(0,0,0,0.4)] sm:h-24 sm:w-24 lg:h-16 lg:w-16"
+                />
 
-                {/* Preserve the existing song card */}
-                <div className="min-w-0 flex-1">
-                  <div
-                    className="min-w-0 cursor-pointer"
-                    onClick={() => handleClick(song.id)}
-                  >
-                    <SongSearchCard item={song} />
-                  </div>
+                <div className="min-w-0 flex-1 text-left">
+                  <Marquee className="text-[15px] font-semibold leading-6 text-[#FFF8EB] sm:text-lg lg:text-base">
+                    {title}
+                  </Marquee>
+
+                  {artists.length > 0 && (
+                    <Marquee className="mt-0.5 text-[13px] leading-5 text-white/55 sm:text-[15px] lg:text-sm">
+                      {artists.map((artist, i) => (
+                        <React.Fragment key={artist.id || artist.name}>
+                          {i > 0 && ", "}
+                          {artist.id ? (
+                            /* Clickable on laptop/PC only; on touch sizes a tap plays the song */
+                            <Link
+                              to={`/artist/${encodeURIComponent(artist.id)}`}
+                              onClick={(e) => e.stopPropagation()}
+                              className="pointer-events-none hover:text-[#DEC35F] hover:underline lg:pointer-events-auto"
+                            >
+                              {artist.name}
+                            </Link>
+                          ) : (
+                            artist.name
+                          )}
+                        </React.Fragment>
+                      ))}
+                    </Marquee>
+                  )}
                 </div>
 
-                {/* Play affordance */}
-                <button
-                  type="button"
-                  onClick={() => handleClick(song.id)}
-                  aria-label={`Play ${song.title || "song"}`}
-                  title="Play track"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/[0.09] bg-black/20 text-white/55 transition hover:border-[#DEC35F]/30 hover:bg-[#DEC35F]/10 hover:text-[#DEC35F] sm:opacity-0 sm:group-hover:opacity-100"
+                {duration && (
+                  <span className="hidden shrink-0 text-sm tabular-nums text-white/40 sm:block">
+                    {duration}
+                  </span>
+                )}
+
+                <span
+                  aria-hidden="true"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#DEC35F]/10 text-[#DEC35F] sm:h-11 sm:w-11 lg:h-9 lg:w-9"
                 >
                   <Play size={15} fill="currentColor" />
-                </button>
+                </span>
               </div>
-            ))}
-          </div>
-        ) : (
-          /* Empty queue */
-          <div className="flex min-h-[110px] min-w-0 items-center gap-4 rounded-2xl border border-dashed border-white/[0.12] bg-black/[0.12] px-4 py-6 sm:px-6">
-            <div
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
-              style={{
-                color: GOLD,
-                backgroundColor: `${GOLD}0D`,
-              }}
-            >
-              <Sparkles size={23} strokeWidth={1.6} />
-            </div>
+            </li>
+          );
+        })}
+      </ul>
 
-            <div className="min-w-0">
-              <h3 className="text-base font-semibold leading-snug text-white/90">
-                Curating your next chapter
-              </h3>
+      <style>{`
+        @media (max-width: 1023px) {
+          .queue-marquee {
+            animation: queue-marquee var(--time) linear infinite alternate;
+          }
+        }
 
-              <p className="mt-1 text-sm leading-relaxed text-white/45">
-                New recommendations are being fetched.
-              </p>
-            </div>
-          </div>
-        )}
-      </div>
+        @keyframes queue-marquee {
+          0%, 15% { transform: translateX(0); }
+          85%, 100% { transform: translateX(var(--shift)); }
+        }
 
-    </section>
+        @media (prefers-reduced-motion: reduce) {
+          .queue-marquee { animation: none; }
+        }
+      `}</style>
+    </div>
   );
 };
 
