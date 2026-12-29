@@ -53,9 +53,6 @@ const toRgb = (color) => {
 
 const rgba = (c, a) => `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${a})`;
 
-const rgbToHex = (c) =>
-  `#${c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
-
 const initialsOf = (name = "") =>
   name
     .trim()
@@ -90,24 +87,24 @@ const SectionHeader = ({ eyebrow, title, subtitle }) => (
     className="mb-6 border-b border-white/10 pb-5 text-center sm:text-left"
   >
     <p
-      className="mb-2 flex items-center justify-center gap-3 text-xs font-bold uppercase tracking-[0.2em] sm:justify-start"
+      className="mb-2 flex items-center justify-center gap-3 text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] sm:justify-start"
       style={{ color: GOLD }}
     >
       <span className="h-px w-6" style={{ backgroundColor: GOLD }} />
       {eyebrow}
     </p>
 
-    <h2 className="text-3xl font-extrabold tracking-[-0.03em] text-[#FFF8EB] sm:text-4xl">
+    <h2 className="text-2xl font-extrabold tracking-[-0.03em] text-[#FFF8EB] sm:text-4xl">
       {title}
     </h2>
 
-    {subtitle && <p className="mt-2 text-sm text-white/50">{subtitle}</p>}
+    {subtitle && <p className="mt-2 text-xs sm:text-sm text-white/50">{subtitle}</p>}
   </motion.header>
 );
 
 const Chip = ({ icon: Icon, children }) => (
-  <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/10 bg-black/30 px-3.5 py-1.5 text-xs font-medium text-white/80 sm:text-[13px]">
-    <Icon size={14} className="shrink-0" style={{ color: GOLD }} />
+  <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/10 bg-black/30 px-3 py-1 sm:px-3.5 sm:py-1.5 text-[11px] font-medium text-white/80 sm:text-[13px]">
+    <Icon size={13} className="shrink-0 sm:h-[14px] sm:w-[14px]" style={{ color: GOLD }} />
     <span className="truncate">{children}</span>
   </span>
 );
@@ -120,7 +117,7 @@ const ArtistCard = ({ artist, index }) => {
   const inner = (
     <>
       <span
-        className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-extrabold ring-1 ring-white/10"
+        className="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-extrabold ring-1 ring-white/10"
         style={{ color: GOLD, backgroundColor: "rgba(222,195,95,0.12)" }}
       >
         {image ? (
@@ -138,10 +135,10 @@ const ArtistCard = ({ artist, index }) => {
       </span>
 
       <span className="min-w-0 flex-1">
-        <span className="block text-xs font-medium text-white/45">
+        <span className="block text-[11px] sm:text-xs font-medium text-white/45">
           {isMain ? "Main artist" : "Contributor"}
         </span>
-        <span className="mt-0.5 block break-words text-[15px] font-semibold text-white/95">
+        <span className="mt-0.5 block break-words text-sm sm:text-[15px] font-semibold text-white/95">
           {artist?.name}
         </span>
       </span>
@@ -155,7 +152,7 @@ const ArtistCard = ({ artist, index }) => {
     </>
   );
 
-  const cardClass = `group flex min-w-0 items-center gap-4 rounded-2xl border border-white/10 bg-black/25 p-4 transition-colors duration-200 hover:border-[#DEC35F]/40 hover:bg-white/[0.05] ${FOCUS_RING}`;
+  const cardClass = `group flex min-w-0 items-center gap-3.5 sm:gap-4 rounded-2xl border border-white/10 bg-black/25 p-3.5 sm:p-4 transition-colors duration-200 hover:border-[#DEC35F]/40 hover:bg-white/[0.05] ${FOCUS_RING}`;
 
   return (
     <motion.div
@@ -177,12 +174,12 @@ const ArtistCard = ({ artist, index }) => {
 };
 
 const FactCell = ({ icon: Icon, value, label }) => (
-  <div className="flex min-w-0 flex-col items-center justify-center gap-1.5 px-2 py-5 text-center">
-    <Icon size={18} style={{ color: GOLD }} />
-    <p className="text-xl font-extrabold tabular-nums tracking-tight text-[#FFF8EB] sm:text-2xl">
+  <div className="flex min-w-0 flex-col items-center justify-center gap-1 sm:gap-1.5 px-2 py-4 sm:py-5 text-center">
+    <Icon size={16} className="sm:h-[18px] sm:w-[18px]" style={{ color: GOLD }} />
+    <p className="text-lg font-extrabold tabular-nums tracking-tight text-[#FFF8EB] sm:text-2xl">
       {value}
     </p>
-    <p className="text-xs text-white/45">{label}</p>
+    <p className="text-[11px] sm:text-xs text-white/45">{label}</p>
   </div>
 );
 
@@ -318,19 +315,20 @@ const Song = React.memo(() => {
         className="relative h-full min-h-screen overflow-x-hidden text-white antialiased selection:bg-[#DEC35F]/30 scrollbar-thin scrollbar-thumb-[#DEC35F]"
         style={pageStyle}
       >
-        <main className="relative z-10 p-5 sm:p-7">
+        {/* Zero padding on mobile so the player is truly edge-to-edge */}
+        <main className="relative z-10 p-0 sm:p-7">
           {/* ---------------- TOP: PLAYER + LYRICS ---------------- */}
           <section className="flex min-w-0 flex-col gap-6 lg:h-[85vh] lg:flex-row">
-            {/* LEFT PLAYER (existing dimensions preserved) */}
-            <div className="flex lg:h-[75vh] h-[80vh] w-full shrink-0 items-center justify-center lg:h-full lg:w-[45%]">
+            {/* LEFT PLAYER: full screen height on mobile, unchanged on desktop */}
+            <div className="flex h-[100dvh] w-full shrink-0 items-center justify-center sm:h-[80vh] lg:h-full lg:w-[45%]">
               <FullMusicPlayer songId={songId} playListId={playListId} />
             </div>
 
-            {/* RIGHT: title + lyrics (same height as player on desktop) */}
-            <div className="flex min-w-0 flex-1 flex-col lg:h-[95%] lg:pr-20">
+            {/* RIGHT: title + lyrics (side padding restored on mobile) */}
+            <div className="flex min-w-0 flex-1 flex-col px-4 sm:px-0 lg:h-[95%] lg:pr-20">
               <header className="mb-4 shrink-0 border-b border-white/10 pb-5 text-center lg:text-left">
                 <p
-                  className="mb-3 flex items-center justify-center gap-3 text-xs font-bold uppercase tracking-[0.2em] lg:justify-start"
+                  className="mb-3 flex items-center justify-center gap-3 text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] lg:justify-start"
                   style={{ color: GOLD }}
                 >
                   <span
@@ -345,13 +343,13 @@ const Song = React.memo(() => {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, ease: EASE }}
-                  className="line-clamp-2 break-words text-2xl font-extrabold leading-[1.1] tracking-[-0.03em] text-[#FFF8EB] [text-wrap:balance] sm:text-3xl xl:text-4xl"
+                  className="line-clamp-2 break-words text-xl font-extrabold leading-[1.15] tracking-[-0.03em] text-[#FFF8EB] [text-wrap:balance] sm:text-3xl xl:text-4xl"
                 >
                   {songData?.title || "Current track"}
                 </motion.h1>
 
                 {artists.length > 0 && (
-                  <p className="mt-2 text-sm text-white/65 sm:text-base">
+                  <p className="mt-2 text-xs sm:text-base text-white/65">
                     {artists.map((artist, i) => {
                       const id = artist?.browseId || artist?.id;
 
@@ -395,7 +393,7 @@ const Song = React.memo(() => {
                 )}
               </header>
 
-              <div className="relative min-h-[350px] flex-1 overflow-hidden rounded-[26px] border border-white/10 bg-black/30 p-4 sm:p-6 lg:min-h-0">
+              <div className="relative min-h-[340px] flex-1 overflow-hidden rounded-2xl sm:rounded-[26px] border border-white/10 bg-black/30 p-3.5 sm:p-6 lg:min-h-0">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0"
@@ -420,15 +418,17 @@ const Song = React.memo(() => {
             </div>
           </section>
 
-          <MoreFromArtist
-            artistId={artists[0]?.id}
-            artistName={artists[0]?.name}
-            currentSongId={songId}
-            accent={base}
-          />
+          <div className="px-4 sm:px-0">
+            <MoreFromArtist
+              artistId={artists[0]?.id}
+              artistName={artists[0]?.name}
+              currentSongId={songId}
+              accent={base}
+            />
+          </div>
 
           {/* ---------------- TRACK INFORMATION ---------------- */}
-          <section className="mt-12 lg:px-20">
+          <section className="mt-12 px-4 sm:px-0 lg:px-20">
             <SectionHeader
               eyebrow="Credits & discovery"
               title="Behind the track"
@@ -502,13 +502,13 @@ const Song = React.memo(() => {
                       </span>
 
                       <span className="min-w-0 flex-1 text-center sm:text-left">
-                        <span className="block text-xs font-medium text-white/45">
+                        <span className="block text-[11px] sm:text-xs font-medium text-white/45">
                           From the album
                         </span>
-                        <span className="mt-1 block break-words text-lg font-bold leading-snug text-[#FFF8EB]">
+                        <span className="mt-1 block break-words text-base sm:text-lg font-bold leading-snug text-[#FFF8EB]">
                           {album?.text || "Not available"}
                         </span>
-                        <span className="mt-1 block text-sm text-white/45">
+                        <span className="mt-1 block text-xs sm:text-sm text-white/45">
                           {songData?.year
                             ? `Released in ${songData.year}`
                             : "Album information"}
@@ -567,23 +567,26 @@ const Song = React.memo(() => {
             </motion.div>
           </section>
 
-          <DownloadSong
-            songId={songId}
-            title={songData?.title}
-            artist={artists[0]?.name}
-            thumbnail={thumbnail}
-            duration={songData?.duration}
-            accent={base}
-          />
+          <div className="px-4 sm:px-0">
+            <DownloadSong
+              songId={songId}
+              title={songData?.title}
+              artist={artists[0]?.name}
+              thumbnail={thumbnail}
+              duration={songData?.duration}
+              accent={base}
+            />
+          </div>
+
           {/* ---------------- CURATED QUEUE ---------------- */}
-          <section className="mb-6 mt-14 lg:px-20">
+          <section className="mb-6 mt-14 px-4 sm:px-0 lg:px-20">
             <SectionHeader
               eyebrow="Up next"
               title="Curated Queue"
               subtitle="Songs that follow this one."
             />
 
-            <div className="relative overflow-hidden rounded-[24px] border border-white/10 bg-black/25 p-4 sm:p-6">
+            <div className="relative overflow-hidden rounded-2xl sm:rounded-[24px] border border-white/10 bg-black/25 p-3.5 sm:p-6">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0"

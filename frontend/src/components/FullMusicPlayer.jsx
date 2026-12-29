@@ -21,8 +21,9 @@ import { maxChar } from "@/utils/maxChar";
 const goldenColor = "#DEC35F";
 const EASE = [0.22, 1, 0.36, 1];
 
+// Full-screen edge-to-edge on mobile (Spotify-style), floating card on tablet/desktop
 const SHELL_CLASS =
-  "relative z-10 mx-5 flex h-[90%] w-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#100E09] text-white shadow-[0_20px_70px_rgba(0,0,0,0.35)] lg:w-[70%]";
+  "relative z-10 mx-0 flex h-full w-full flex-col overflow-hidden rounded-none border-0 bg-[#100E09] text-white sm:mx-5 sm:h-[90%] sm:rounded-2xl sm:border sm:border-white/10 sm:shadow-[0_20px_70px_rgba(0,0,0,0.35)] lg:w-[70%]";
 
 const FONT_STYLE = {
   fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
@@ -74,7 +75,7 @@ const IconButton = ({ onClick, disabled, label, children, className = "" }) => (
     whileHover={{ scale: 1.1 }}
     whileTap={{ scale: 0.9 }}
     transition={{ type: "spring", stiffness: 420, damping: 22 }}
-    className={`relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-white/65 transition-colors duration-150 hover:bg-white/[0.07] hover:text-[#DEC35F] disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING} ${className}`}
+    className={`relative flex h-12 w-12 sm:h-11 sm:w-11 cursor-pointer items-center justify-center rounded-full text-white/65 transition-colors duration-150 hover:bg-white/[0.07] hover:text-[#DEC35F] disabled:cursor-not-allowed disabled:opacity-30 ${FOCUS_RING} ${className}`}
   >
     {children}
   </motion.button>
@@ -121,7 +122,7 @@ const FullMusicPlayer = ({ songId, playListId }) => {
   const { songData, songLoading, songError, songErrorData } =
     useContext(SongDetailsContext);
 
-  const { playNextSong, playPrevSong} = useContext(QueueContext);
+  const { playNextSong, playPrevSong } = useContext(QueueContext);
 
   const { loadSong, currentPlayingVideoId } = useContext(SongActionContext);
 
@@ -212,7 +213,7 @@ const FullMusicPlayer = ({ songId, playListId }) => {
               animate={{ opacity: 0.4 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.8, ease: EASE }}
-              className="pointer-events-none absolute inset-0 -z-10 scale-110 bg-cover bg-center blur-[30px]"
+              className="pointer-events-none absolute inset-0 -z-10 scale-110 bg-cover bg-center blur-[36px] sm:blur-[30px]"
               style={{ backgroundImage: `url("${thumbnail}")` }}
             />
           )}
@@ -225,15 +226,15 @@ const FullMusicPlayer = ({ songId, playListId }) => {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-8 top-0 z-0 h-px bg-gradient-to-r from-transparent via-[#DEC35F]/60 to-transparent"
+          className="pointer-events-none absolute inset-x-8 top-0 z-0 hidden h-px bg-gradient-to-r from-transparent via-[#DEC35F]/60 to-transparent sm:block"
         />
 
         {/* ---------------- Artwork ---------------- */}
-        <div className="flex h-[60%] w-full shrink-0 items-center justify-center overflow-hidden px-3 pt-3">
+        <div className="flex flex-1 sm:h-[60%] sm:flex-none w-full shrink-0 items-center justify-center overflow-hidden px-6 pt-10 pb-4 sm:px-3 sm:pt-3 sm:pb-0">
           <motion.div
-            animate={{ scale: isPlaying ? 1 : 0.93 }}
+            animate={{ scale: isPlaying ? 1 : 0.94 }}
             transition={{ type: "spring", stiffness: 160, damping: 20 }}
-            className="relative h-[90%] w-[60%]"
+            className="relative aspect-square w-full max-w-[340px] sm:aspect-auto sm:h-[90%] sm:w-[60%] sm:max-w-none"
           >
             {/* breathing glow while playing */}
             <motion.div
@@ -252,7 +253,7 @@ const FullMusicPlayer = ({ songId, playListId }) => {
               }
             />
 
-            <div className="relative h-full w-full overflow-hidden rounded-xl border border-white/10 bg-[#171510] shadow-[0_12px_40px_rgba(0,0,0,0.5)]">
+            <div className="relative h-full w-full overflow-hidden rounded-2xl sm:rounded-xl border border-white/10 bg-[#171510] shadow-[0_16px_48px_rgba(0,0,0,0.55)] sm:shadow-[0_12px_40px_rgba(0,0,0,0.5)]">
               <AnimatePresence initial={false}>
                 {thumbnail ? (
                   <motion.img
@@ -271,7 +272,7 @@ const FullMusicPlayer = ({ songId, playListId }) => {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.7, ease: EASE }}
-                    className="absolute inset-0 h-full w-full object-cover"
+                    className="absolute inset-0 h-full w-full object-cover object-center"
                   />
                 ) : (
                   <div className="absolute inset-0 flex items-center justify-center text-white/30">
@@ -290,10 +291,7 @@ const FullMusicPlayer = ({ songId, playListId }) => {
         </div>
 
         {/* ---------------- Details + controls ---------------- */}
-        <section className="relative flex min-h-0 flex-1 flex-col px-3 pb-3">
-          {/* now playing eyebrow */}
-         
-
+        <section className="relative flex min-h-0 flex-none sm:flex-1 flex-col justify-end sm:justify-start px-6 pb-10 sm:px-3 sm:pb-3">
           {/* Song title (re-animates on change) */}
           <AnimatePresence mode="wait" initial={false}>
             <motion.h1
@@ -302,14 +300,14 @@ const FullMusicPlayer = ({ songId, playListId }) => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.3, ease: EASE }}
-              className="mt-1.5 w-full shrink-0 break-words px-1 text-center text-xl font-extrabold leading-snug tracking-[-0.02em] text-[#FFF8EB] sm:text-2xl"
+              className="mt-1.5 w-full shrink-0 break-words px-0 sm:px-1 text-center text-[22px] font-extrabold leading-snug tracking-[-0.02em] text-[#FFF8EB] sm:text-2xl"
             >
               {maxChar(songData?.title, 30) || "Unknown track"}
             </motion.h1>
           </AnimatePresence>
 
           {/* Artists */}
-          <div className="mt-1 shrink-0 text-center text-sm font-medium leading-relaxed text-white/65">
+          <div className="mt-1 shrink-0 text-center text-[13px] sm:text-sm font-medium leading-relaxed text-white/65">
             {artists.map((artist, index) => {
               const artistId = artist?.browseId || artist?.id;
 
@@ -334,7 +332,7 @@ const FullMusicPlayer = ({ songId, playListId }) => {
           </div>
 
           {/* Progress bar with golden glow */}
-          <div className="mt-3 shrink-0 px-1 sm:px-2">
+          <div className="mt-6 sm:mt-3 shrink-0 px-0 sm:px-2">
             <input
               type="range"
               min="0"
@@ -356,7 +354,7 @@ const FullMusicPlayer = ({ songId, playListId }) => {
               }}
             />
 
-            <div className="mt-2 flex items-center justify-between text-[11px] font-semibold tabular-nums text-white/55 ">
+            <div className="mt-2 flex items-center justify-between text-[11px] font-semibold tabular-nums text-white/55">
               <span style={{ color: progress > 0 ? goldenColor : undefined }}>
                 {showTime(currentTime)}
               </span>
@@ -365,13 +363,13 @@ const FullMusicPlayer = ({ songId, playListId }) => {
           </div>
 
           {/* Playback controls */}
-          <div className=" flex shrink-0 items-center justify-center gap-1 pb-1  sm:gap-3 mt-2">
+          <div className="mt-4 sm:mt-2 flex shrink-0 items-center justify-between sm:justify-center gap-1 pb-1 sm:gap-3">
             <IconButton
               onClick={() => playPrevSong()}
               disabled={!isReady || !duration}
               label="Play previous song"
             >
-              <SkipBack size={19} strokeWidth={1.8} />
+              <SkipBack size={22} className="sm:h-[19px] sm:w-[19px]" strokeWidth={1.8} />
             </IconButton>
 
             <IconButton
@@ -379,7 +377,7 @@ const FullMusicPlayer = ({ songId, playListId }) => {
               disabled={!isReady}
               label="Back 10 seconds"
             >
-              <RotateCcw size={22} strokeWidth={1.6} />
+              <RotateCcw size={24} className="sm:h-[22px] sm:w-[22px]" strokeWidth={1.6} />
               <span className="pointer-events-none absolute text-[8px] font-extrabold leading-none">
                 10
               </span>
@@ -410,7 +408,7 @@ const FullMusicPlayer = ({ songId, playListId }) => {
                 whileHover={{ scale: 1.08 }}
                 whileTap={{ scale: 0.92 }}
                 transition={{ type: "spring", stiffness: 420, damping: 22 }}
-                className={`relative flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#17140A] disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS_RING}`}
+                className={`relative flex h-[68px] w-[68px] sm:h-16 sm:w-16 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#17140A] disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS_RING}`}
                 style={{
                   backgroundColor: goldenColor,
                   boxShadow: `0 0 12px ${goldenColor}40, 0 0 32px ${goldenColor}25`,
@@ -426,15 +424,15 @@ const FullMusicPlayer = ({ songId, playListId }) => {
                     className="flex items-center justify-center"
                   >
                     {isBuffering ? (
-                      <LoaderCircle size={24} className="animate-spin" />
+                      <LoaderCircle size={26} className="animate-spin sm:h-6 sm:w-6" />
                     ) : isPlaying ? (
-                      <Pause size={25} fill="currentColor" strokeWidth={1.5} />
+                      <Pause size={27} fill="currentColor" strokeWidth={1.5} className="sm:h-[25px] sm:w-[25px]" />
                     ) : (
                       <Play
-                        size={25}
+                        size={27}
                         fill="currentColor"
                         strokeWidth={1.5}
-                        className="translate-x-[1px]"
+                        className="translate-x-[1px] sm:h-[25px] sm:w-[25px]"
                       />
                     )}
                   </motion.span>
@@ -447,7 +445,7 @@ const FullMusicPlayer = ({ songId, playListId }) => {
               disabled={!isReady}
               label="Forward 10 seconds"
             >
-              <RotateCw size={22} strokeWidth={1.6} />
+              <RotateCw size={24} className="sm:h-[22px] sm:w-[22px]" strokeWidth={1.6} />
               <span className="pointer-events-none absolute text-[8px] font-extrabold leading-none">
                 10
               </span>
@@ -455,10 +453,10 @@ const FullMusicPlayer = ({ songId, playListId }) => {
 
             <IconButton
               onClick={() => playNextSong()}
-              disabled={!isReady}
+              disabled={!isReady || !duration}
               label="Play next song"
             >
-              <SkipForward size={19} strokeWidth={1.8} />
+              <SkipForward size={22} className="sm:h-[19px] sm:w-[19px]" strokeWidth={1.8} />
             </IconButton>
           </div>
         </section>
@@ -482,8 +480,8 @@ const FullMusicPlayer = ({ songId, playListId }) => {
 
           .music-progress::-webkit-slider-thumb {
             appearance: none;
-            width: 12px;
-            height: 12px;
+            width: 14px;
+            height: 14px;
             border-radius: 50%;
             background: ${goldenColor};
             border: 2px solid #fff8e4;
@@ -492,6 +490,13 @@ const FullMusicPlayer = ({ songId, playListId }) => {
               0 0 12px ${goldenColor}99,
               0 0 22px ${goldenColor}45;
             transition: box-shadow 180ms ease, transform 180ms ease;
+          }
+
+          @media (min-width: 640px) {
+            .music-progress::-webkit-slider-thumb {
+              width: 12px;
+              height: 12px;
+            }
           }
 
           .music-progress:hover::-webkit-slider-thumb {
@@ -503,12 +508,19 @@ const FullMusicPlayer = ({ songId, playListId }) => {
           }
 
           .music-progress::-moz-range-thumb {
-            width: 12px;
-            height: 12px;
+            width: 14px;
+            height: 14px;
             border-radius: 50%;
             background: ${goldenColor};
             border: 2px solid #fff8e4;
             box-shadow: 0 0 8px ${goldenColor}CC;
+          }
+
+          @media (min-width: 640px) {
+            .music-progress::-moz-range-thumb {
+              width: 12px;
+              height: 12px;
+            }
           }
         `}</style>
       </div>
