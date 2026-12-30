@@ -115,20 +115,6 @@ const HERO_META = [
   { icon: Clock, text: "Recent searches kept on this device" },
 ];
 
-// Mood searches use the chosen language (Hindi by default).
-const LANGUAGES = ["Hindi", "Punjabi", "Tamil", "English"];
-
-const MOOD_QUERY = {
-  "Chill vibes": "chill songs",
-  "Workout energy": "workout songs",
-  "Romantic hits": "romantic songs",
-  "Road trip": "road trip songs",
-  "Late night lo-fi": "lofi songs",
-  "Party anthems": "party songs",
-  "Focus mode": "instrumental focus music",
-  "Throwback classics": "old classic songs",
-};
-
 // Bento layout: 2 columns on mobile, 4 on desktop. The spans tile the grid
 // exactly (no holes) at both sizes.
 const MOODS = [
@@ -331,7 +317,7 @@ const MoodTile = ({ mood, index, onPick }) => {
       whileHover={{ y: -5 }}
       whileTap={{ scale: 0.98 }}
       onClick={() => onPick(mood.label)}
-      className={`group relative overflow-hidden rounded-3xl border border-white/10 bg-[#100E0A] p-4 text-left transition-colors duration-200 hover:border-[#DEC35F]/40 sm:p-6 ${mood.span} ${FOCUS_RING}`}
+      className={`group relative overflow-hidden rounded-3xl border border-white/10 bg-[#100E0A] p-5 text-left transition-colors duration-200 hover:border-[#DEC35F]/40 sm:p-6 ${mood.span} ${FOCUS_RING}`}
     >
       {/* warm glow in the tile's own tone */}
       <span
@@ -369,8 +355,8 @@ const MoodTile = ({ mood, index, onPick }) => {
           <span
             className={`block leading-[1.02] ${
               mood.big
-                ? "text-[34px] sm:text-[56px]"
-                : "text-[23px] sm:text-[32px]"
+                ? "text-[40px] sm:text-[56px]"
+                : "text-[27px] sm:text-[32px]"
             }`}
             style={{ ...SERIF, color: IVORY }}
           >
@@ -399,35 +385,30 @@ const FOOTER_KEYS = [
 ];
 
 const FooterLink = ({ onClick, children }) => (
-  <li>
-    <button
-      type="button"
-      onClick={onClick}
-      className={`cursor-pointer rounded-sm py-1.5 text-left text-sm font-medium leading-5 text-white/60 transition-colors duration-150 hover:text-[#DEC35F] sm:text-[15px] ${FOCUS_RING}`}
-    >
+  <button
+    type="button"
+    onClick={onClick}
+    className={`group inline-flex cursor-pointer items-center gap-1.5 rounded-sm text-[15px] text-white/55 transition-colors duration-150 hover:text-[#DEC35F] ${FOCUS_RING}`}
+  >
+    <span className="relative">
       {children}
-    </button>
-  </li>
+      <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-[#DEC35F] transition-all duration-200 group-hover:w-full" />
+    </span>
+    <ArrowUpRight
+      size={14}
+      className="-translate-x-1 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100"
+    />
+  </button>
 );
 
-const FooterColumn = ({ title, children, className = "" }) => (
-  <nav aria-label={title} className={`min-w-0 ${className}`}>
-    <h3
-      className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.22em]"
-      style={{ color: GOLD }}
-    >
-      {title}
-    </h3>
-    <ul className="flex flex-col items-start gap-0.5">{children}</ul>
-  </nav>
-);
-
-const SearchFooter = ({ onType, onMood, onSearch, onTop }) => (
-  <footer className="relative mt-20 border-t border-white/10 sm:mt-28">
+const SearchFooter = ({ onType, onMood, onTop }) => (
+  <footer className="relative mt-24 border-t border-white/10 sm:mt-32">
     <div
       aria-hidden="true"
       className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#DEC35F]/70 to-transparent"
     />
+
+    {/* soft gold light rising from the bottom */}
     <div
       aria-hidden="true"
       className="pointer-events-none absolute inset-x-0 bottom-0 h-72"
@@ -437,68 +418,78 @@ const SearchFooter = ({ onType, onMood, onSearch, onTop }) => (
       }}
     />
 
-    <div className="relative mx-auto max-w-5xl px-1 pb-8 pt-10 sm:pt-16">
-      {/* brand band */}
-      <div className="flex flex-col items-center gap-5 rounded-3xl border border-white/10 bg-white/[0.025] px-5 py-7 text-center md:flex-row md:justify-between md:px-8 md:text-left">
-        <div className="min-w-0">
-          <p className="text-[38px] leading-none" style={{ ...SERIF, color: IVORY }}>
-            Aradio
-          </p>
-          <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/55">
-            Every song, artist and album in one search.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onTop}
-          className={`inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full px-5 py-3 text-sm font-bold text-[#17120B] shadow-[0_10px_30px_-8px_rgba(222,195,95,0.55)] transition hover:brightness-110 active:scale-95 ${FOCUS_RING}`}
-          style={{ backgroundColor: GOLD }}
-        >
-          <SearchIcon size={15} />
-          Start a new search
-        </button>
-      </div>
+    <div className="relative mx-auto max-w-5xl px-1 pb-8 pt-14 sm:pt-20">
+      <div className="grid gap-12 text-center sm:grid-cols-2 sm:text-left lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
+        {/* brand */}
+        <div className="flex flex-col items-center sm:col-span-2 sm:items-start lg:col-span-1">
+          <span className="flex items-center gap-3">
+            <span className="flex h-9 items-end gap-[3px]" aria-hidden="true">
+              {[0.45, 0.8, 0.6, 1, 0.5].map((h, i) => (
+                <span
+                  key={i}
+                  className="w-[4px] rounded-full"
+                  style={{ height: `${h * 100}%`, backgroundColor: GOLD }}
+                />
+              ))}
+            </span>
+            <span
+              className="text-[40px] leading-none"
+              style={{ ...SERIF, color: IVORY }}
+            >
+              Aradio
+            </span>
+          </span>
 
-      {/* link columns: 2 on phone, 3 on tablet, 4 on laptop */}
-      <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-9 px-2 sm:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_1.4fr]">
-        <FooterColumn title="Browse">
-          {types.map((t) => (
+          <p className="mt-4 max-w-xs text-[15px] leading-relaxed text-white/50">
+            Every song, artist and album in one search. Type a name, a lyric or
+            a feeling and press play.
+          </p>
+
+          <button
+            type="button"
+            onClick={onTop}
+            className={`mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm font-semibold text-white/80 transition-colors duration-200 hover:border-[#DEC35F]/50 hover:text-[#DEC35F] ${FOCUS_RING}`}
+          >
+            <SearchIcon size={15} />
+            Start a new search
+          </button>
+        </div>
+
+        {/* browse */}
+        <nav aria-label="Browse by type" className="flex flex-col items-center gap-3.5 sm:items-start">
+          <h3 className="text-[22px] leading-none" style={{ ...SERIF, color: IVORY }}>
+            Browse
+          </h3>
+          {FOOTER_BROWSE.map((t) => (
             <FooterLink key={t.value} onClick={() => onType(t.value)}>
               {t.name}
             </FooterLink>
           ))}
-        </FooterColumn>
+        </nav>
 
-        <FooterColumn title="Moods">
+        {/* moods */}
+        <nav aria-label="Moods" className="flex flex-col items-center gap-3.5 sm:items-start">
+          <h3 className="text-[22px] leading-none" style={{ ...SERIF, color: IVORY }}>
+            Moods
+          </h3>
           {FOOTER_MOODS.map((m) => (
             <FooterLink key={m.label} onClick={() => onMood(m.label)}>
               {m.label}
             </FooterLink>
           ))}
-        </FooterColumn>
+        </nav>
 
-        <FooterColumn
-          title="Popular"
-          className="col-span-2 sm:col-span-1 [&>ul]:grid [&>ul]:grid-cols-2 [&>ul]:gap-x-5 sm:[&>ul]:grid-cols-1"
-        >
-          {TRENDING.slice(0, 6).map((item) => (
-            <FooterLink key={item} onClick={() => onSearch(item)}>
-              {item}
-            </FooterLink>
-          ))}
-        </FooterColumn>
-
-        {/* keyboard shortcuts only where there is usually a keyboard */}
-        <div className="hidden lg:block">
-          <h3
-            className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.22em]"
-            style={{ color: GOLD }}
-          >
+        {/* shortcuts */}
+        <div className="flex flex-col items-center gap-3.5 sm:col-span-2 sm:items-start lg:col-span-1">
+          <h3 className="text-[22px] leading-none" style={{ ...SERIF, color: IVORY }}>
             Shortcuts
           </h3>
           <ul className="flex flex-col gap-2.5">
             {FOOTER_KEYS.map((k) => (
-              <li key={k.label} className="flex items-center gap-3 text-sm text-white/55">
+              <li
+                key={k.label}
+                className="flex items-center justify-center gap-3 text-sm text-white/50 sm:justify-start"
+              >
                 <span className="flex gap-1">
                   {k.keys.map((key) => (
                     <Kbd key={key}>{key}</Kbd>
@@ -511,12 +502,13 @@ const SearchFooter = ({ onType, onMood, onSearch, onTop }) => (
         </div>
       </div>
 
+      {/* oversized wordmark that fades into the page */}
       <div
         aria-hidden="true"
-        className="pointer-events-none mt-10 select-none overflow-hidden text-center leading-[0.8]"
+        className="pointer-events-none mt-16 select-none overflow-hidden text-center leading-[0.8]"
         style={{
           ...SERIF,
-          fontSize: "clamp(96px, 26vw, 260px)",
+          fontSize: "clamp(88px, 22vw, 260px)",
           color: "transparent",
           WebkitTextStroke: "1px rgba(222,195,95,0.28)",
           WebkitMaskImage: "linear-gradient(to bottom, #000 25%, transparent 95%)",
@@ -526,15 +518,19 @@ const SearchFooter = ({ onType, onMood, onSearch, onTop }) => (
         Aradio
       </div>
 
-      <div className="flex flex-col items-center justify-between gap-3 border-t border-white/[0.08] pt-5 text-center text-xs text-white/40 sm:flex-row sm:text-sm">
+      {/* bottom bar */}
+      <div className="mt-2 flex flex-col items-center justify-between gap-4 border-t border-white/[0.08] pt-6 text-sm text-white/40 sm:flex-row">
         <p>© {new Date().getFullYear()} Aradio. Made for people who love music.</p>
+
         <button
           type="button"
           onClick={onTop}
-          className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-1.5 transition-colors hover:text-[#DEC35F] ${FOCUS_RING}`}
+          className={`group inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-1.5 transition-colors duration-150 hover:text-[#DEC35F] ${FOCUS_RING}`}
         >
           Back to top
-          <ArrowUp size={14} />
+          <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/10 transition duration-200 group-hover:-translate-y-0.5 group-hover:border-[#DEC35F]/60">
+            <ArrowUp size={14} />
+          </span>
         </button>
       </div>
     </div>
@@ -572,7 +568,6 @@ const Search = () => {
   const [showSearchSuggestions, setShowSearchSuggestions] = useState(false);
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const [recents, setRecents] = useState(readRecents);
-  const [language, setLanguage] = useState(LANGUAGES[0]);
 
   const showSearchSuggestionsRef = useRef(null);
   const searchSuggestionIntervalId = useRef(null);
@@ -817,17 +812,6 @@ const Search = () => {
     }
   };
 
-  // Searches from the lower part of the page: always songs, back to the top.
-  const searchFromBelow = (value) => {
-    handleSetQuery(value);
-    setType("songs");
-    setSearchParams({ q: value, type: "songs" });
-    rootRef.current?.scrollIntoView({ block: "start" });
-  };
-
-  const pickMood = (label) =>
-    searchFromBelow(`${language} ${MOOD_QUERY[label] || label}`);
-
   const goTop = () => {
     rootRef.current?.scrollIntoView({
       behavior: reduceMotion ? "auto" : "smooth",
@@ -852,7 +836,7 @@ const Search = () => {
     <MotionConfig reducedMotion="user">
       <div
         ref={rootRef}
-        className={`relative w-full overflow-x-clip px-3 text-white antialiased selection:bg-[#DEC35F]/30 sm:px-8 ${
+        className={`relative w-full overflow-x-clip px-2 max-sm:px-1 text-white antialiased selection:bg-[#DEC35F]/30 sm:px-8 ${
           hasQuery
             ? "flex flex-col pb-2 pt-3 sm:pb-4 sm:pt-5"
             : "pb-0 pt-8 sm:pt-14"
@@ -974,8 +958,8 @@ const Search = () => {
               }}
             >
               <div
-                className={`flex items-center gap-3 rounded-[27px] bg-[#100E0A] pl-4 pr-2 sm:gap-4 sm:pl-7 sm:pr-3 ${
-                  hasQuery ? "h-14 sm:h-16" : "h-16 sm:h-[76px]"
+                className={`flex items-center gap-3 rounded-[27px] bg-[#100E0A] pl-3.5 pr-1.5 sm:gap-4 sm:pl-7 sm:pr-3 ${
+                  hasQuery ? "h-14 max-sm:h-12 sm:h-16" : "h-16 sm:h-[76px]"
                 }`}
               >
                 <SearchIcon
@@ -1403,28 +1387,6 @@ const Search = () => {
                   </div>
                 </motion.div>
 
-                <div
-                  role="group"
-                  aria-label="Mood language"
-                  className="sr-no-scrollbar mb-5 flex gap-2 overflow-x-auto"
-                >
-                  {LANGUAGES.map((lang) => (
-                    <button
-                      key={lang}
-                      type="button"
-                      aria-pressed={language === lang}
-                      onClick={() => setLanguage(lang)}
-                      className={`shrink-0 cursor-pointer rounded-full border px-4 py-2 text-[13px] font-bold transition-colors ${FOCUS_RING} ${
-                        language === lang
-                          ? "border-transparent bg-[#DEC35F] text-[#17120B]"
-                          : "border-white/10 bg-white/[0.03] text-white/60 hover:text-white"
-                      }`}
-                    >
-                      {lang}
-                    </button>
-                  ))}
-                </div>
-
                 <motion.div
                   variants={gridContainer}
                   initial="hidden"
@@ -1437,7 +1399,7 @@ const Search = () => {
                       key={mood.label}
                       mood={mood}
                       index={i}
-                      onPick={pickMood}
+                      onPick={handleSetQuery}
                     />
                   ))}
                 </motion.div>
@@ -1449,8 +1411,7 @@ const Search = () => {
         {!hasQuery && (
           <SearchFooter
             onType={footerType}
-            onMood={pickMood}
-            onSearch={searchFromBelow}
+            onMood={handleSetQuery}
             onTop={goTop}
           />
         )}
