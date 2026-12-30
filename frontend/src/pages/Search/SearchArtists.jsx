@@ -12,8 +12,8 @@ const Bar = ({ className = "" }) => (
 
 // Fills the frame like the real list: one artist per row (round avatar).
 const ArtistListSkeleton = () => (
-  <div className="h-full w-full overflow-hidden px-2 pt-2 sm:px-3">
-    <div className="flex w-full flex-col gap-2.5 px-1">
+  <div className="h-full w-full overflow-hidden px-1 pt-2 sm:px-3">
+    <div className="flex w-full flex-col gap-2.5 sm:px-1">
       {Array.from({ length: 10 }).map((_, i) => (
         <div
           key={i}
@@ -139,7 +139,7 @@ const SearchArtists = React.memo(({ queryFromURL, setCorrectedQuery }) => {
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
       {/* slim status line (a thin gold bar pulses while refreshing) */}
-      <div className="flex w-full shrink-0 items-center justify-between px-5 pb-1 pt-3 sm:px-6">
+      <div className="flex w-full shrink-0 items-center justify-between px-2 pb-1 pt-3 sm:px-6">
         <p className="text-xs tabular-nums text-white/40">
           {artists.length}
           {hasNextPage ? "+" : ""} {artists.length === 1 ? "artist" : "artists"}

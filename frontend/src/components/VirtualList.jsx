@@ -17,14 +17,14 @@ import { SongActionContext } from "../contexts/songActionContext";
 
 const GOLD = "#DEC35F";
 
-// First guess for a row's height. The real height is measured after render,
-// so cards of any size sit correctly with an even gap between them.
+// First guess for a row's height (80px card + border + gap). The real height
+// is measured after render.
 const ESTIMATE_SIZE = {
-  songs: 124,
-  artists: 104,
-  albums: 104,
-  playlists: 104,
-  featuredPlaylists: 104,
+  songs: 104,
+  artists: 102,
+  albums: 102,
+  playlists: 102,
+  featuredPlaylists: 102,
 };
 
 const END_TEXT = {
@@ -55,6 +55,10 @@ const SCROLL_CSS = `
   .vl-scroll::-webkit-scrollbar-thumb:hover {
     background: rgba(222, 195, 95, 0.8);
   }
+  @media (max-width: 639px) {
+    .vl-scroll { scrollbar-width: none; }
+    .vl-scroll::-webkit-scrollbar { display: none; }
+  }
 `;
 
 const CARD_SHELL =
@@ -64,20 +68,39 @@ const CARD_SHELL =
 /* One row. Memoized, so scrolling only renders rows that enter view.  */
 /* ------------------------------------------------------------------ */
 const RowContent = React.memo(({ type, item, index, onSelectSong }) => {
+  const { currentPlayingVideoId } = useContext(SongActionContext);
+  const isPlaying = type === "songs" && currentPlayingVideoId === item?.id;
+
   switch (type) {
     case "songs":
       return (
         <div
-          className={`group relative flex cursor-pointer items-center hover:bg-[linear-gradient(90deg,rgba(222,195,95,0.10),rgba(255,255,255,0.03)_65%)] ${CARD_SHELL}`}
+          className={`group relative flex cursor-pointer items-center hover:bg-[linear-gradient(90deg,rgba(222,195,95,0.10),rgba(255,255,255,0.03)_65%)] ${CARD_SHELL} ${
+            isPlaying
+              ? "!border-[#DEC35F]/50 lg:shadow-[inset_0_0_32px_rgba(222,195,95,0.14)] bg-[linear-gradient(90deg,rgba(222,195,95,0.16),rgba(222,195,95,0.04)_70%)]"
+              : "lg:hover:shadow-[inset_0_0_28px_rgba(222,195,95,0.09)]"
+          }`}
         >
+          {/* laptop/PC: a soft light sweeps across on hover */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 -left-1/3 hidden w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/[0.07] to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[450%] motion-reduce:hidden lg:block"
+          />
           {/* gold accent bar on hover */}
           <span
             aria-hidden="true"
-            className="absolute left-0 top-1/2 h-0 w-[3px] -translate-y-1/2 rounded-full bg-[#DEC35F] transition-all duration-200 group-hover:h-8"
+            className={`absolute left-0 top-1/2 w-[3px] -translate-y-1/2 rounded-full bg-[#DEC35F] transition-all duration-200 ${
+              isPlaying
+                ? "h-12"
+                : "h-0 opacity-0 group-hover:h-8 group-hover:opacity-100"
+            }`}
           />
 
-          {/* number turns into a play icon on hover */}
-          <span className="relative flex w-9 shrink-0 items-center justify-center sm:w-12">
+          {/* number (tablet and up) turns into a play icon on hover */}
+          <span
+            onClick={() => onSelectSong(item)}
+            className="relative hidden w-12 shrink-0 items-center justify-center self-stretch sm:flex"
+          >
             <span className="text-xs font-medium tabular-nums text-white/35 transition-opacity duration-150 group-hover:opacity-0">
               {String(index + 1).padStart(2, "0")}
             </span>
@@ -90,7 +113,11 @@ const RowContent = React.memo(({ type, item, index, onSelectSong }) => {
           </span>
 
           <div className="min-w-0 flex-1">
-            <SongSearchCard item={item} handleClick={() => onSelectSong(item)} />
+            <SongSearchCard
+              item={item}
+              inRow
+              handleClick={() => onSelectSong(item)}
+            />
           </div>
         </div>
       );
@@ -162,7 +189,7 @@ const VirtualSongList = React.memo(
     const rowVirtualizer = useVirtualizer({
       count: items.length,
       getScrollElement: () => parentRef.current,
-      estimateSize: () => ESTIMATE_SIZE[type] ?? 100,
+      estimateSize: () => ESTIMATE_SIZE[type] ?? 92,
       overscan: 8,
       getItemKey: (index) => items[index]?.id ?? index,
     });
@@ -206,7 +233,7 @@ const VirtualSongList = React.memo(
         <div
           ref={parentRef}
           onScroll={handleScroll}
-          className="vl-scroll h-full w-full overflow-y-auto overscroll-contain px-2 pt-2 sm:px-3"
+          className="vl-scroll h-full w-full overflow-y-auto overscroll-contain px-1 pt-1.5 sm:px-3 sm:pt-2"
         >
           {/* virtual window */}
           <div
@@ -231,7 +258,7 @@ const VirtualSongList = React.memo(
                   }}
                 >
                   {/* bottom padding is the gap between rows */}
-                  <div className="px-1 pb-2.5">
+                  <div className="pb-2.5 sm:px-1 sm:pb-3 lg:pb-2.5">
                     <RowContent
                       type={type}
                       item={item}
@@ -285,7 +312,7 @@ const VirtualSongList = React.memo(
               transition={{ type: "spring", stiffness: 380, damping: 28 }}
               whileHover={{ scale: 1.06 }}
               whileTap={{ scale: 0.94 }}
-              className="absolute bottom-4 right-5 z-20 inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold uppercase tracking-[0.12em] text-[#17120B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEC35F]/70"
+              className="absolute bottom-3 right-3 z-20 inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold uppercase tracking-[0.12em] text-[#17120B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEC35F]/70 sm:bottom-4 sm:right-5"
               style={{
                 backgroundColor: GOLD,
                 boxShadow:

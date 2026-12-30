@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 
+import MarqueeText, { mediumArt } from "@/components/MarqueeText";
+
 const GOLD = "#DEC35F";
 
 const initialsOf = (name = "") =>
@@ -56,7 +58,7 @@ const ArtistSearchCard = React.memo(({ item: artist }) => {
       >
         {imageUrl && !imgFailed ? (
           <img
-            src={imageUrl}
+            src={mediumArt(imageUrl)}
             alt={name}
             loading="lazy"
             decoding="async"
@@ -72,9 +74,7 @@ const ArtistSearchCard = React.memo(({ item: artist }) => {
 
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
-          <span className="truncate text-[15px] font-semibold text-white/95 transition-colors group-hover:text-white sm:text-base">
-            {name}
-          </span>
+          <MarqueeText className="text-[15px] font-semibold leading-6 text-white/95 sm:text-base">{name}</MarqueeText>
 
           {kind && (
             <span
@@ -87,9 +87,7 @@ const ArtistSearchCard = React.memo(({ item: artist }) => {
         </span>
 
         {detail && (
-          <span className="mt-0.5 block truncate text-xs text-white/45 sm:text-[13px]">
-            {detail}
-          </span>
+          <MarqueeText className="mt-1.5 text-[13px] leading-5 text-white/60 sm:text-sm">{detail}</MarqueeText>
         )}
       </span>
 
@@ -101,7 +99,7 @@ const ArtistSearchCard = React.memo(({ item: artist }) => {
   );
 
   const cardClass =
-    "group relative flex h-20 w-full cursor-pointer items-center gap-4 rounded-xl px-3 transition-colors duration-150 hover:bg-white/[0.06] active:bg-white/[0.09] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEC35F]/70";
+    "group relative flex h-[88px] w-full cursor-pointer items-center gap-3 overflow-hidden rounded-xl px-2 sm:gap-4 sm:px-3 transition-colors duration-150 hover:bg-white/[0.06] active:bg-white/[0.09] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEC35F]/70";
 
   // No id means there is nowhere to go, so render a plain row.
   if (!id) return <div className={cardClass}>{content}</div>;

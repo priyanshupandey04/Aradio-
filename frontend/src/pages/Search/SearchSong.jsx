@@ -12,19 +12,17 @@ const Bar = ({ className = "" }) => (
 
 // Fills the frame like the real list: one song per row.
 const SongListSkeleton = () => (
-  <div className="h-full w-full overflow-hidden px-2 pt-2 sm:px-3">
-    <div className="flex w-full flex-col gap-2.5 px-1">
+  <div className="h-full w-full overflow-hidden px-1 pt-2 sm:px-3">
+    <div className="flex w-full flex-col gap-2.5 sm:px-1">
       {Array.from({ length: 10 }).map((_, i) => (
         <div
           key={i}
-          className="flex items-center gap-4 rounded-xl border border-white/[0.06] bg-white/[0.025] p-3"
+          className="flex h-20 items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.025] px-2 sm:px-3"
         >
-          <Bar className="h-4 w-6 shrink-0" />
-          <Bar className="h-[84px] w-[84px] shrink-0 rounded-lg" />
+          <Bar className="h-[60px] w-[60px] shrink-0 rounded-lg" />
           <div className="flex-1 space-y-2.5">
             <Bar className="h-3.5 w-2/5" />
             <Bar className="h-3 w-1/3" />
-            <Bar className="h-3 w-1/5" />
           </div>
           <Bar className="h-3.5 w-10 shrink-0" />
         </div>
@@ -142,7 +140,7 @@ const SearchSong = React.memo(({ queryFromURL, setCorrectedQuery }) => {
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
       {/* slim status line (a thin gold bar pulses while refreshing) */}
-      <div className="flex w-full shrink-0 items-center justify-between px-5 pb-1 pt-3 sm:px-6">
+      <div className="flex w-full shrink-0 items-center justify-between px-2 pb-1 pt-3 sm:px-6">
         <p className="text-xs tabular-nums text-white/40">
           {songs.length}
           {hasNextPage ? "+" : ""} {songs.length === 1 ? "song" : "songs"}

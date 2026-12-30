@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Headphones, Music2 } from "lucide-react";
 import { SongActionContext } from "../../contexts/songActionContext";
-import { maxChar } from "../../utils/maxChar";
+
+import MarqueeText, { mediumArt } from "@/components/MarqueeText";
 
 const GOLD = "#DEC35F";
 const DURATION_RE = /^\d{1,2}:\d{2}$/;
@@ -28,7 +29,7 @@ const PlayingBars = () => (
 );
 
 // Pick the smallest thumbnail that is still at least `min` px wide.
-const pickThumbnail = (thumbnails, min = 120) => {
+const pickThumbnail = (thumbnails, min = 200) => {
   if (!Array.isArray(thumbnails) || thumbnails.length === 0) return null;
 
   const sorted = [...thumbnails]
@@ -126,7 +127,7 @@ const buildSongData = (item) => {
 };
 
 const linkClass =
-  "rounded-sm underline-offset-4 transition-colors duration-150 hover:text-[#DEC35F] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEC35F]/70";
+  "pointer-events-none lg:pointer-events-auto rounded-sm underline-offset-4 transition-colors duration-150 hover:text-[#DEC35F] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEC35F]/70";
 
 const renderSeparator = (separator) => {
   if (!separator) return null;
@@ -174,17 +175,16 @@ const renderMetadataItem = (entry, index) => {
   );
 };
 
-const SongSearchCard = React.memo(({ item, handleClick }) => {
+const SongSearchCard = React.memo(({ item, handleClick, inRow = false }) => {
   const { currentPlayingVideoId } = useContext(SongActionContext);
   const [imgIndex, setImgIndex] = useState(0);
 
   const isPlaying = currentPlayingVideoId === item?.id;
 
-  // Candidates in order: true 16:9 video frame (no black bars), then the
-  // thumbnail supplied by the API. Falls through on load error.
+  // Square cover from the API first (medium size), video frame as fallback.
   const thumbnailCandidates = [
+    mediumArt(pickThumbnail(item?.thumbnail)),
     item?.id ? `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg` : null,
-    pickThumbnail(item?.thumbnail),
   ].filter(Boolean);
 
   const thumbnail = thumbnailCandidates[imgIndex] || null;
@@ -209,21 +209,21 @@ const SongSearchCard = React.memo(({ item, handleClick }) => {
       aria-current={isPlaying ? "true" : undefined}
       onClick={() => handleClick?.()}
       onKeyDown={handleKeyDown}
-      className={`group relative flex w-full min-w-0 items-center gap-3 rounded-xl px-3 py-3 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEC35F]/70 sm:gap-4 sm:px-4 ${
+      className={`group relative flex w-full min-w-0 h-24 sm:h-[104px] lg:h-[92px] items-center gap-3 overflow-hidden rounded-xl px-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEC35F]/70 sm:gap-5 sm:px-3 lg:gap-4 active:bg-white/[0.08] ${
         clickable ? "cursor-pointer" : ""
-      } ${isPlaying ? "bg-[#DEC35F]/[0.09]" : ""}`}
+      } ${isPlaying && !inRow ? "bg-[#DEC35F]/[0.09]" : ""}`}
     >
       {/* Active-track marker */}
       <span
         aria-hidden="true"
         className={`absolute inset-y-3 left-0 w-[3px] rounded-full transition-opacity duration-200 ${
-          isPlaying ? "opacity-100" : "opacity-0"
+          isPlaying && !inRow ? "opacity-100" : "opacity-0"
         }`}
         style={{ backgroundColor: GOLD }}
       />
 
       {/* Artwork */}
-      <div className="relative flex h-[58px] w-[58px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#181818] ring-1 ring-white/10 sm:h-[68px] sm:w-[68px]">
+      <div className={`relative flex h-[72px] w-[72px] ${isPlaying ? "lg:!shadow-[0_0_20px_rgba(222,195,95,0.45)]" : "lg:group-hover:shadow-[0_0_18px_rgba(222,195,95,0.3)]"} shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#181818] shadow-[0_8px_20px_rgba(0,0,0,0.45)] ring-1 ring-white/10 sm:h-20 sm:w-20 lg:h-[68px] lg:w-[68px]`}>
         {thumbnail ? (
           <img
             key={thumbnail}
@@ -251,23 +251,22 @@ const SongSearchCard = React.memo(({ item, handleClick }) => {
 
       {/* Title and metadata */}
       <div className="min-w-0 flex-1 py-0.5">
-        <p
-          title={item?.title || ""}
-          className={`truncate text-[14px] font-semibold leading-5 tracking-[-0.015em] sm:text-[15px] ${
+        <MarqueeText
+          className={`text-[15px] font-semibold leading-6 tracking-[-0.01em] sm:text-[17px] lg:text-base ${
             isPlaying ? "text-[#DEC35F]" : "text-[#f4f2ea]"
           }`}
         >
-          {maxChar(item?.title || "Unknown song", 80)}
-        </p>
+          {item?.title || "Unknown song"}
+        </MarqueeText>
 
         {metadata.length > 0 && (
-          <div className="mt-1 flex min-w-0 flex-wrap items-center text-[12px] leading-[1.65] text-white/55 sm:text-[13px]">
+          <MarqueeText className="mt-1.5 text-[13px] leading-5 font-medium text-white/65 sm:text-sm lg:mt-1">
             {metadata.map(renderMetadataItem)}
-          </div>
+          </MarqueeText>
         )}
 
         {plays && (
-          <div className="mt-1 flex items-center gap-1.5 text-[11px] tracking-wide text-white/40">
+          <div className="mt-1.5 flex items-center gap-1.5 text-xs font-normal leading-4 lg:mt-1 tracking-wide text-white/45">
             <Headphones size={12} strokeWidth={1.7} />
             <span>{plays}</span>
           </div>
@@ -276,7 +275,7 @@ const SongSearchCard = React.memo(({ item, handleClick }) => {
 
       {/* Duration */}
       {duration && (
-        <span className="shrink-0 pl-2 text-xs tabular-nums text-white/50 sm:text-sm">
+        <span className="shrink-0 text-xs font-medium tabular-nums text-white/55 sm:text-[13px]">
           {duration}
         </span>
       )}
