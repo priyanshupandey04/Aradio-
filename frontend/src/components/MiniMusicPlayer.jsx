@@ -1,5 +1,5 @@
 import React, { useContext, useLayoutEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   AudioLines,
@@ -18,92 +18,73 @@ import { SongActionContext } from "../contexts/songActionContext";
 
 const GOLD = "#DEC35F";
 const DURATION_RE = /^\d{1,2}:\d{2}$/;
+const FADE =
+  "linear-gradient(90deg, transparent 0, #000 8px, #000 calc(100% - 14px), transparent 100%)";
 
-/* -------------------------------------------------------------------------- */
-/*  Marquee: scrolls only when the content is wider than its container.        */
-/*  Pauses at both ends, glides back and forth, fades the edges.               */
-/* -------------------------------------------------------------------------- */
+/* Scrolls only when the content is wider than its box. */
 const Marquee = ({ children, className = "", speed = 32, pause = 1.6 }) => {
   const wrapRef = useRef(null);
-  const innerRef = useRef(null);
+  const textRef = useRef(null);
   const [overflow, setOverflow] = useState(0);
   const reduceMotion = useReducedMotion();
 
   useLayoutEffect(() => {
     const wrap = wrapRef.current;
-    const inner = innerRef.current;
-    if (!wrap || !inner) return undefined;
+    const text = textRef.current;
+    if (!wrap || !text) return undefined;
 
     const measure = () => {
-      const diff = inner.offsetWidth - wrap.clientWidth;
+      const diff = text.offsetWidth - wrap.clientWidth;
       setOverflow(diff > 2 ? Math.ceil(diff) + 12 : 0);
     };
 
     measure();
-
     const ro = new ResizeObserver(measure);
     ro.observe(wrap);
-    ro.observe(inner);
-
+    ro.observe(text);
     return () => ro.disconnect();
   }, []);
 
-  const shouldScroll = overflow > 0 && !reduceMotion;
+  const scroll = overflow > 0 && !reduceMotion;
   const travel = overflow / speed;
   const total = travel * 2 + pause * 2;
-
-  const animate = shouldScroll
-    ? { x: [0, 0, -overflow, -overflow, 0] }
-    : { x: 0 };
-
-  const transition = shouldScroll
-    ? {
-        duration: total,
-        ease: "linear",
-        repeat: Infinity,
-        times: [
-          0,
-          pause / total,
-          (pause + travel) / total,
-          (pause + travel + pause) / total,
-          1,
-        ],
-      }
-    : { duration: 0 };
 
   return (
     <div
       ref={wrapRef}
-      className={`relative min-w-0 overflow-hidden ${className}`}
-      style={
-        overflow > 0
-          ? {
-              WebkitMaskImage:
-                "linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%)",
-              maskImage:
-                "linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%)",
-            }
-          : undefined
-      }
+      className={`min-w-0 overflow-hidden whitespace-nowrap ${className}`}
+      style={scroll ? { WebkitMaskImage: FADE, maskImage: FADE } : undefined}
     >
       <motion.div
-        key={shouldScroll ? `scroll-${overflow}` : "static"}
-        ref={innerRef}
-        className="inline-flex w-max items-center whitespace-nowrap will-change-transform"
-        animate={animate}
-        transition={transition}
+        className="w-max will-change-transform"
+        animate={{ x: scroll ? [0, 0, -overflow, -overflow, 0] : 0 }}
+        transition={
+          scroll
+            ? {
+                duration: total,
+                ease: "linear",
+                repeat: Infinity,
+                times: [
+                  0,
+                  pause / total,
+                  (pause + travel) / total,
+                  (pause * 2 + travel) / total,
+                  1,
+                ],
+              }
+            : { duration: 0 }
+        }
       >
-        {children}
+        {/* stays mounted, so its width can always be measured */}
+        <span ref={textRef} className="inline-block">
+          {children}
+        </span>
       </motion.div>
     </div>
   );
 };
 
-/* -------------------------------------------------------------------------- */
-/*  Helpers                                                                    */
-/* -------------------------------------------------------------------------- */
-
-// Smallest thumbnail that is at least `min` px wide.
+/* ---------------------------------- helpers ------------------------------- */
 const pickThumbnail = (thumbnails, min = 120) => {
   if (!Array.isArray(thumbnails) || thumbnails.length === 0) return null;
 
@@ -116,25 +97,19 @@ const pickThumbnail = (thumbnails, min = 120) => {
   );
 };
 
-/**
- * Artists from either shape:
- *  1. flexColumn / fixedColumns present -> use them
- *  2. otherwise -> song.artists[] / song.author / song.artist
- * Returns [{ name, id | null }]
- */
 const getArtists = (song) => {
-  const flexColumn = Array.isArray(song?.flexColumn) ? song.flexColumn : [];
+  const flex = Array.isArray(song?.flexColumn) ? song.flexColumn : [];
 
-  if (flexColumn.length > 0) {
-    const fromBrowseType = flexColumn
+  if (flex.length > 0) {
+    const artists = flex
       .filter(
         (e) => e?.browseType === "MUSIC_PAGE_TYPE_ARTIST" && e?.title?.trim(),
       )
       .map((e) => ({ name: e.title.trim(), id: e.endPoint || null }));
 
-    if (fromBrowseType.length > 0) return fromBrowseType;
+    if (artists.length > 0) return artists;
 
-    const plain = flexColumn.find((e) => {
+    const plain = flex.find((e) => {
       const t = e?.title?.trim() || "";
       return (
         t &&
@@ -159,18 +134,14 @@ const getArtists = (song) => {
 };
 
 const getAlbum = (song) => {
-  const flexColumn = Array.isArray(song?.flexColumn) ? song.flexColumn : [];
-
-  const fromFlex = flexColumn.find(
+  const flex = Array.isArray(song?.flexColumn) ? song.flexColumn : [];
+  const entry = flex.find(
     (e) => e?.browseType === "MUSIC_PAGE_TYPE_ALBUM" && e?.title?.trim(),
   );
 
-  if (fromFlex)
-    return { name: fromFlex.title.trim(), id: fromFlex.endPoint || null };
-
+  if (entry) return { name: entry.title.trim(), id: entry.endPoint || null };
   if (song?.album?.name)
     return { name: song.album.name, id: song.album.id || null };
-
   return null;
 };
 
@@ -180,7 +151,6 @@ const getFallbackDuration = (song) => {
     (typeof song?.duration === "string" ? song.duration : "");
 
   if (!DURATION_RE.test(raw?.trim?.() || "")) return 0;
-
   const [m, s] = raw.trim().split(":").map(Number);
   return m * 60 + s;
 };
@@ -188,14 +158,13 @@ const getFallbackDuration = (song) => {
 const showTime = (time) => {
   const t = Number(time);
   if (!Number.isFinite(t) || t < 0) return "0:00";
-
   return `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 };
 
+/* On phones these links are inert, so a tap opens the full player. */
 const linkHover =
-  "rounded-sm underline-offset-4 transition-colors duration-150 hover:text-[#DEC35F] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEC35F]/70";
+  "pointer-events-none sm:pointer-events-auto rounded-sm underline-offset-4 transition-colors hover:text-[#DEC35F] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEC35F]/70";
 
-// Little equalizer shown on the artwork while playing.
 const Equalizer = () => (
   <span aria-hidden="true" className="flex h-3.5 items-end gap-[2.5px]">
     {[0, 1, 2, 3].map((i) => (
@@ -215,34 +184,29 @@ const Equalizer = () => (
 );
 
 const ghostBtn =
-  "flex items-center justify-center rounded-full text-white/60 transition-all duration-200 hover:bg-white/[0.08] hover:text-white active:scale-90 disabled:pointer-events-none disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEC35F]/70";
+  "flex shrink-0 items-center justify-center rounded-full text-white/75 transition-all duration-200 hover:bg-white/10 hover:text-white active:scale-90 disabled:pointer-events-none disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEC35F]/70";
 
-/* -------------------------------------------------------------------------- */
-/*  Player                                                                     */
-/* -------------------------------------------------------------------------- */
+/* ----------------------------------- player ------------------------------- */
 const MiniMusicPlayer = () => {
   const { duration, isPlaying, isBuffering, seek, togglePlay, currentTime } =
     useContext(PlayerFunctionsContext);
-
   const { songData } = useContext(SongDetailsContext);
-  const { playNextSong, playPreviousSong } = useContext(QueueContext);
+  const { playNextSong, playPrevSong } = useContext(QueueContext);
   const { currentPlayingVideoId } = useContext(SongActionContext);
+  const navigate = useNavigate();
 
   if (!currentPlayingVideoId) return null;
 
   const song = songData?.basicInfo || songData || {};
-  const songId = song?.id || currentPlayingVideoId;
-  const songLink = `/song?v=${songId}`;
-
+  const songLink = `/song?v=${song?.id || currentPlayingVideoId}`;
   const thumbnail = pickThumbnail(song?.thumbnail);
   const artists = getArtists(song);
   const album = getAlbum(song);
 
-  // Prefer the player's duration; use the data's until it loads.
-  const totalDuration = duration > 0 ? duration : getFallbackDuration(song);
+  const total = duration > 0 ? duration : getFallbackDuration(song);
   const progress =
-    totalDuration > 0
-      ? Math.min(100, Math.max(0, ((currentTime || 0) / totalDuration) * 100))
+    total > 0
+      ? Math.min(100, Math.max(0, ((currentTime || 0) / total) * 100))
       : 0;
 
   const statusText = isBuffering
@@ -251,52 +215,57 @@ const MiniMusicPlayer = () => {
       ? "Now playing"
       : "Paused";
 
+  // Phone: a tap anywhere except a button opens the full player.
+  const openOnPhone = (e) => {
+    if (!window.matchMedia("(max-width: 639px)").matches) return;
+    if (e.target.closest("button, a, input")) return;
+    navigate(songLink);
+  };
+
   return (
     <footer
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-2.5 sm:px-4 lg:px-5"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-2 sm:px-4 lg:px-5"
       style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 10px)" }}
     >
-      <div className="pointer-events-auto relative w-full overflow-hidden rounded-2xl border border-white/10 bg-[#0b0b0b]/90 text-white shadow-[0_24px_60px_-16px_rgba(0,0,0,0.95),0_0_0_1px_rgba(222,195,95,0.07)] backdrop-blur-2xl">
-        {/* Ambient colour from the artwork */}
+      {/* glass: see-through tint, strong blur, bright top edge */}
+      <div
+        onClick={openOnPhone}
+        className="pointer-events-auto relative w-full cursor-pointer overflow-hidden rounded-[20px] border border-white/15 bg-[#15130f]/45 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_20px_50px_-16px_rgba(0,0,0,0.85)] backdrop-blur-[28px] backdrop-saturate-[1.8] sm:cursor-default"
+      >
         {thumbnail && (
           <img
             aria-hidden="true"
             src={thumbnail}
             alt=""
             referrerPolicy="no-referrer"
-            className="pointer-events-none absolute inset-0 h-full w-full scale-[2] object-cover opacity-[0.16] blur-3xl saturate-150"
+            className="pointer-events-none absolute inset-0 h-full w-full scale-[2] object-cover opacity-[0.14] blur-3xl saturate-150"
           />
         )}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/50"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/[0.08] to-transparent"
         />
 
-        {/* Mobile: thin progress line on the top edge */}
+        {/* phone progress line */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-[2px] bg-white/[0.06] sm:hidden"
+          className="absolute inset-x-4 bottom-0 h-[2px] rounded-full bg-white/10 sm:hidden"
         >
           <div
-            className="h-full rounded-r-full"
+            className="h-full rounded-full"
             style={{ width: `${progress}%`, backgroundColor: GOLD }}
           />
         </div>
 
-        <div className="relative grid h-[72px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 sm:h-[88px] sm:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)_minmax(0,1fr)] sm:gap-6 sm:px-5">
-          {/* ---------------------------- LEFT: song ---------------------------- */}
-          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+        <div className="relative grid h-[72px] grid-cols-[minmax(0,1fr)_auto] items-center gap-1.5 pl-2.5 pr-2 sm:h-[88px] sm:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)_minmax(0,1fr)] sm:gap-6 sm:px-5">
+          {/* song */}
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-4">
             <Link
               to={songLink}
               aria-label="Open current song"
-              className={`relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[#181818] ring-1 transition-all duration-300 sm:h-[60px] sm:w-[60px] ${
+              className={`relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[#181818] ring-1 sm:h-[60px] sm:w-[60px] ${
                 isPlaying ? "ring-[#DEC35F]/60" : "ring-white/10"
               }`}
-              style={
-                isPlaying
-                  ? { boxShadow: "0 8px 28px -8px rgba(222,195,95,0.45)" }
-                  : undefined
-              }
             >
               {thumbnail ? (
                 <img
@@ -305,7 +274,6 @@ const MiniMusicPlayer = () => {
                   className={`h-full w-full object-cover transition-transform duration-500 ${
                     isPlaying ? "scale-110" : "scale-100"
                   }`}
-                  loading="lazy"
                   referrerPolicy="no-referrer"
                 />
               ) : (
@@ -313,7 +281,6 @@ const MiniMusicPlayer = () => {
                   <Disc3 size={22} strokeWidth={1.5} />
                 </span>
               )}
-
               {isPlaying && !isBuffering && (
                 <span className="absolute inset-0 flex items-center justify-center bg-black/40">
                   <Equalizer />
@@ -330,52 +297,47 @@ const MiniMusicPlayer = () => {
                 {statusText}
               </span>
 
-              <Marquee>
+              {/* key: restart the scroll for each new song */}
+              <Marquee key={`t-${currentPlayingVideoId}`}>
                 <Link
                   to={songLink}
-                  title={song?.title || ""}
-                  className="text-[14px] font-semibold leading-5 tracking-[-0.02em] text-[#f6f3e8] transition-colors hover:text-[#DEC35F] sm:text-[15.5px]"
+                  className="text-[14px] font-semibold leading-5 tracking-[-0.02em] text-[#f6f3e8] hover:text-[#DEC35F] sm:text-[15.5px]"
                 >
                   {song?.title || "Unknown song"}
                 </Link>
               </Marquee>
 
-              <Marquee className="mt-0.5">
-                <span className="inline-flex items-center text-[12px] font-medium leading-[1.5] tracking-[-0.005em] text-white/55 sm:text-[12.5px]">
-                  {artists.length > 0 ? (
-                    artists.map((artist, i) => (
-                      <React.Fragment key={`${artist.id || artist.name}-${i}`}>
-                        {i > 0 && <span className="whitespace-pre">, </span>}
-                        {artist.id ? (
-                          <Link
-                            to={`/artist/${artist.id}`}
-                            className={linkHover}
-                          >
-                            {artist.name}
-                          </Link>
-                        ) : (
-                          <span>{artist.name}</span>
-                        )}
-                      </React.Fragment>
-                    ))
-                  ) : (
-                    <span>Unknown artist</span>
-                  )}
-
+              <Marquee key={`a-${currentPlayingVideoId}`} className="mt-0.5">
+                <span className="text-[12px] font-medium leading-[1.5] text-white/65 sm:text-[12.5px]">
+                  {artists.length > 0
+                    ? artists.map((artist, i) => (
+                        <React.Fragment key={`${artist.id || artist.name}-${i}`}>
+                          {i > 0 && ", "}
+                          {artist.id ? (
+                            <Link
+                              to={`/artist/${artist.id}`}
+                              className={linkHover}
+                            >
+                              {artist.name}
+                            </Link>
+                          ) : (
+                            artist.name
+                          )}
+                        </React.Fragment>
+                      ))
+                    : "Unknown artist"}
                   {album && (
                     <>
-                      <span className="mx-2 text-white/25" aria-hidden="true">
-                        •
-                      </span>
+                      <span className="mx-2 text-white/30">•</span>
                       {album.id ? (
                         <Link
                           to={`/album/${album.id}`}
-                          className={`${linkHover} text-white/40`}
+                          className={`${linkHover} text-white/45`}
                         >
                           {album.name}
                         </Link>
                       ) : (
-                        <span className="text-white/40">{album.name}</span>
+                        <span className="text-white/45">{album.name}</span>
                       )}
                     </>
                   )}
@@ -384,18 +346,17 @@ const MiniMusicPlayer = () => {
             </div>
           </div>
 
-          {/* ------------------- CENTER: controls + seek bar ------------------- */}
+          {/* controls + seek bar */}
           <div className="flex min-w-0 flex-col items-center justify-center gap-2">
-            <div className="flex items-center justify-center gap-1.5 sm:gap-3">
+            <div className="flex items-center justify-center gap-0.5 sm:gap-3">
               <button
                 type="button"
                 aria-label="Previous song"
                 title="Previous song"
-                onClick={() => playPreviousSong?.()}
-                disabled={typeof playPreviousSong !== "function"}
-                className={`${ghostBtn} hidden h-9 w-9 sm:flex`}
+                onClick={() => playPrevSong?.()}
+                className={`${ghostBtn} h-9 w-8 sm:w-9`}
               >
-                <SkipBack size={18} strokeWidth={2} fill="currentColor" />
+                <SkipBack size={18} fill="currentColor" />
               </button>
 
               <button
@@ -404,24 +365,15 @@ const MiniMusicPlayer = () => {
                 title={isPlaying ? "Pause" : "Play"}
                 onClick={togglePlay}
                 disabled={isBuffering}
-                className="flex h-11 w-11 items-center justify-center rounded-full text-black shadow-[0_8px_24px_-6px_rgba(222,195,95,0.6)] transition-all duration-200 hover:scale-105 hover:brightness-110 active:scale-95 disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-black shadow-[0_8px_24px_-6px_rgba(222,195,95,0.6)] transition hover:scale-105 active:scale-95 disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:h-11 sm:w-11"
                 style={{ backgroundColor: GOLD }}
               >
                 {isBuffering ? (
-                  <Loader2
-                    size={19}
-                    strokeWidth={2.4}
-                    className="animate-spin"
-                  />
+                  <Loader2 size={19} strokeWidth={2.4} className="animate-spin" />
                 ) : isPlaying ? (
-                  <Pause size={19} strokeWidth={2.2} fill="currentColor" />
+                  <Pause size={19} fill="currentColor" />
                 ) : (
-                  <Play
-                    size={19}
-                    strokeWidth={2.2}
-                    fill="currentColor"
-                    className="ml-0.5"
-                  />
+                  <Play size={19} fill="currentColor" className="ml-0.5" />
                 )}
               </button>
 
@@ -430,57 +382,53 @@ const MiniMusicPlayer = () => {
                 aria-label="Next song"
                 title="Next song"
                 onClick={() => playNextSong?.()}
-                className={`${ghostBtn} h-9 w-9`}
+                className={`${ghostBtn} h-9 w-8 sm:w-9`}
               >
-                <SkipForward size={18} strokeWidth={2} fill="currentColor" />
+                <SkipForward size={18} fill="currentColor" />
               </button>
             </div>
 
-            {/* Seek bar (desktop) — mobile uses the top progress line */}
             <div className="hidden w-full max-w-[760px] items-center gap-3 sm:flex">
-              <span className="w-10 shrink-0 text-right font-mono text-[10.5px] tabular-nums tracking-tight text-white/50">
+              <span className="w-10 shrink-0 text-right font-mono text-[10.5px] tabular-nums text-white/55">
                 {showTime(currentTime)}
               </span>
 
               <div className="group relative flex h-4 min-w-0 flex-1 items-center">
-                <div className="h-[4px] w-full overflow-hidden rounded-full bg-white/[0.1] transition-all duration-200 group-hover:h-[6px]">
+                <div className="h-[4px] w-full overflow-hidden rounded-full bg-white/[0.12] transition-all group-hover:h-[6px]">
                   <div
-                    className="h-full rounded-full transition-[width] duration-150"
+                    className="h-full rounded-full"
                     style={{
                       width: `${progress}%`,
                       background: `linear-gradient(90deg, ${GOLD}80, ${GOLD})`,
-                      boxShadow: `0 0 12px ${GOLD}66`,
                     }}
                   />
                 </div>
-
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full bg-white shadow-md transition-transform duration-150 group-hover:scale-100"
+                  className="pointer-events-none absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full bg-white transition-transform group-hover:scale-100"
                   style={{ left: `${progress}%` }}
                 />
-
                 <input
                   type="range"
                   min="0"
-                  max={totalDuration > 0 ? totalDuration : 1}
+                  max={total > 0 ? total : 1}
                   step="1"
-                  value={Math.min(currentTime || 0, totalDuration || 1)}
+                  value={Math.min(currentTime || 0, total || 1)}
                   onChange={(e) => seek(Number(e.target.value))}
                   aria-label="Seek song"
                   className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                 />
               </div>
 
-              <span className="w-10 shrink-0 font-mono text-[10.5px] tabular-nums tracking-tight text-white/50">
-                {showTime(totalDuration)}
+              <span className="w-10 shrink-0 font-mono text-[10.5px] tabular-nums text-white/55">
+                {showTime(total)}
               </span>
             </div>
           </div>
 
-          {/* ------------------------ RIGHT: actions (PC) ----------------------- */}
+          {/* actions (tablet and up) */}
           <div className="hidden min-w-0 items-center justify-end gap-3 sm:flex">
-            <span className="hidden items-center gap-2 text-[11px] font-medium tracking-wide text-white/45 xl:flex">
+            <span className="hidden items-center gap-2 text-[11px] font-medium text-white/50 xl:flex">
               <span
                 aria-hidden="true"
                 className={`h-1.5 w-1.5 rounded-full ${
@@ -488,21 +436,16 @@ const MiniMusicPlayer = () => {
                 }`}
                 style={{ backgroundColor: GOLD }}
               />
-              {showTime(currentTime)} / {showTime(totalDuration)}
+              {showTime(currentTime)} / {showTime(total)}
             </span>
 
             <Link
               to={songLink}
-              aria-label="Open song page"
               title="Open song page"
-              className="group flex h-10 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] pl-4 pr-3 text-[12px] font-semibold tracking-wide text-white/75 transition-all duration-200 hover:border-[#DEC35F]/50 hover:bg-[#DEC35F]/10 hover:text-[#DEC35F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEC35F]/70"
+              className="group flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] pl-4 pr-3 text-[12px] font-semibold text-white/80 transition-colors hover:border-[#DEC35F]/50 hover:text-[#DEC35F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEC35F]/70"
             >
               Open
-              <ArrowUpRight
-                size={15}
-                strokeWidth={2.2}
-                className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-              />
+              <ArrowUpRight size={15} />
             </Link>
           </div>
         </div>
