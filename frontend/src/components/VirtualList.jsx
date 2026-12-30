@@ -20,7 +20,7 @@ const GOLD = "#DEC35F";
 // First guess for a row's height (80px card + border + gap). The real height
 // is measured after render.
 const ESTIMATE_SIZE = {
-  songs: 104,
+  songs: 96,
   artists: 102,
   albums: 102,
   playlists: 102,
@@ -233,7 +233,7 @@ const VirtualSongList = React.memo(
         <div
           ref={parentRef}
           onScroll={handleScroll}
-          className="vl-scroll h-full w-full overflow-y-auto overscroll-contain px-1 pt-1.5 sm:px-3 sm:pt-2"
+          className="vl-scroll h-full w-full overflow-y-auto overscroll-contain px-0 pt-1.5 sm:px-3 sm:pt-2"
         >
           {/* virtual window */}
           <div
@@ -258,7 +258,7 @@ const VirtualSongList = React.memo(
                   }}
                 >
                   {/* bottom padding is the gap between rows */}
-                  <div className="pb-2.5 sm:px-1 sm:pb-3 lg:pb-2.5">
+                  <div className="pb-1.5 sm:px-1 sm:pb-3 lg:pb-2.5">
                     <RowContent
                       type={type}
                       item={item}

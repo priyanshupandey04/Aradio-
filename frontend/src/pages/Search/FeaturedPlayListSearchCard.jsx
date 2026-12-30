@@ -28,7 +28,7 @@ const FeaturedPlayListSearchCard = React.memo(({ playList }) => {
       />
 
       {/* square cover */}
-      <span className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#181818] ring-1 ring-white/10">
+      <span className="relative flex h-16 w-16 max-sm:h-[52px] max-sm:w-[52px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#181818] ring-1 ring-white/10">
         {imageUrl && !imgFailed ? (
           <img
             src={mediumArt(imageUrl)}
@@ -46,9 +46,9 @@ const FeaturedPlayListSearchCard = React.memo(({ playList }) => {
       </span>
 
       <span className="min-w-0 flex-1">
-        <MarqueeText className="text-[15px] font-semibold leading-6 text-white/95 sm:text-base">{title}</MarqueeText>
+        <MarqueeText className="text-sm font-semibold leading-5 sm:leading-6 text-white/95 sm:text-base">{title}</MarqueeText>
 
-        <MarqueeText className="mt-1.5 text-[13px] leading-5 text-white/60 sm:text-sm">
+        <MarqueeText className="mt-1 text-xs leading-[18px] sm:mt-1.5 sm:leading-5 text-white/60 sm:text-sm">
           {author}
           {numOfSongs && <span className="sm:hidden"> · {numOfSongs}</span>}</MarqueeText>
       </span>
@@ -72,7 +72,7 @@ const FeaturedPlayListSearchCard = React.memo(({ playList }) => {
   );
 
   const cardClass =
-    "group relative flex h-[88px] w-full cursor-pointer items-center gap-3 overflow-hidden rounded-xl px-2 sm:gap-4 sm:px-3 transition-colors duration-150 hover:bg-white/[0.06] active:bg-white/[0.09] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEC35F]/70";
+    "group relative flex h-[72px] sm:h-[88px] w-full cursor-pointer items-center gap-3 overflow-hidden rounded-xl px-2 sm:gap-4 sm:px-3 transition-colors duration-150 hover:bg-white/[0.06] active:bg-white/[0.09] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEC35F]/70";
 
   // No id means there is nowhere to go, so render a plain row.
   if (!id) return <div className={cardClass}>{content}</div>;

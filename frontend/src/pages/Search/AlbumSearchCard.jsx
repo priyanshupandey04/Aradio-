@@ -35,7 +35,7 @@ const AlbumSearchCard = React.memo(({ item: album }) => {
       />
 
       {/* cover art */}
-      <span className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#181818] ring-1 ring-white/10">
+      <span className="relative flex h-16 w-16 max-sm:h-[52px] max-sm:w-[52px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#181818] ring-1 ring-white/10">
         {imageUrl && !imgFailed ? (
           <img
             src={mediumArt(imageUrl)}
@@ -54,7 +54,7 @@ const AlbumSearchCard = React.memo(({ item: album }) => {
 
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
-          <MarqueeText className="text-[15px] font-semibold leading-6 text-white/95 sm:text-base">{title}</MarqueeText>
+          <MarqueeText className="text-sm font-semibold leading-5 sm:leading-6 text-white/95 sm:text-base">{title}</MarqueeText>
 
           <span
             className="hidden shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold sm:inline-block"
@@ -65,7 +65,7 @@ const AlbumSearchCard = React.memo(({ item: album }) => {
         </span>
 
         {subline && (
-          <MarqueeText className="mt-1.5 text-[13px] leading-5 text-white/60 sm:text-sm">{subline}</MarqueeText>
+          <MarqueeText className="mt-1 text-xs leading-[18px] sm:mt-1.5 sm:leading-5 text-white/60 sm:text-sm">{subline}</MarqueeText>
         )}
       </span>
 
@@ -77,7 +77,7 @@ const AlbumSearchCard = React.memo(({ item: album }) => {
   );
 
   const cardClass =
-    "group relative flex h-[88px] w-full cursor-pointer items-center gap-3 overflow-hidden rounded-xl px-2 sm:gap-4 sm:px-3 transition-colors duration-150 hover:bg-white/[0.06] active:bg-white/[0.09] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEC35F]/70";
+    "group relative flex h-[72px] sm:h-[88px] w-full cursor-pointer items-center gap-3 overflow-hidden rounded-xl px-2 sm:gap-4 sm:px-3 transition-colors duration-150 hover:bg-white/[0.06] active:bg-white/[0.09] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEC35F]/70";
 
   // No id means there is nowhere to go, so render a plain row.
   if (!id) return <div className={cardClass}>{content}</div>;

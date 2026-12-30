@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import React, {
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -44,6 +45,7 @@ import SearchAlbum from "./SearchAlbum";
 import SearchPlayLists from "./SearchPlayLists";
 import SearchFeaturedPlayLists from "./SearchFeaturedPlayLists";
 import API_URL from "../../../config/api";
+import { SongActionContext } from "@/contexts/songActionContext";
 
 /* ------------------------------------------------------------------ */
 /* Design tokens                                                       */
@@ -282,7 +284,7 @@ const TypeTabs = ({ value, onChange, className = "" }) => (
           role="tab"
           aria-selected={active}
           onClick={() => onChange(ty.value)}
-          className={`relative shrink-0 cursor-pointer rounded-full px-4 py-2 text-[13px] font-bold transition-colors duration-200 sm:px-5 sm:text-sm ${FOCUS_RING} ${
+          className={`relative shrink-0 cursor-pointer rounded-full px-3.5 py-2 max-sm:px-3 max-sm:py-1.5 max-sm:text-xs text-[13px] font-bold transition-colors duration-200 sm:px-5 sm:text-sm ${FOCUS_RING} ${
             active ? "text-[#17120B]" : "text-white/55 hover:text-white"
           }`}
         >
@@ -539,6 +541,14 @@ const SearchFooter = ({ onType, onMood, onTop }) => (
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 const Search = () => {
+  const { loadSong, setSongData, radioRef } = useContext(SongActionContext);
+
+  // Same steps as tapping a song in the results list.
+  const playSuggestion = (song) => {
+    radioRef.current = 0;
+    loadSong(song.id);
+    setSongData(song);
+  };
   const [searchParams, setSearchParams] = useSearchParams();
   const reduceMotion = useReducedMotion();
   const eqControls = useAnimationControls();
@@ -826,9 +836,9 @@ const Search = () => {
     <MotionConfig reducedMotion="user">
       <div
         ref={rootRef}
-        className={`relative w-full overflow-x-clip px-5 text-white antialiased selection:bg-[#DEC35F]/30 sm:px-8 ${
+        className={`relative w-full overflow-x-clip px-2 max-sm:px-1 text-white antialiased selection:bg-[#DEC35F]/30 sm:px-8 ${
           hasQuery
-            ? "flex flex-col pb-4 pt-4 sm:pt-5"
+            ? "flex flex-col pb-2 pt-3 sm:pb-4 sm:pt-5"
             : "pb-0 pt-8 sm:pt-14"
         }`}
         style={{
@@ -948,8 +958,8 @@ const Search = () => {
               }}
             >
               <div
-                className={`flex items-center gap-3 rounded-[27px] bg-[#100E0A] pl-5 pr-2.5 sm:gap-4 sm:pl-7 sm:pr-3 ${
-                  hasQuery ? "h-14 sm:h-16" : "h-16 sm:h-[76px]"
+                className={`flex items-center gap-3 rounded-[27px] bg-[#100E0A] pl-3.5 pr-1.5 sm:gap-4 sm:pl-7 sm:pr-3 ${
+                  hasQuery ? "h-14 max-sm:h-12 sm:h-16" : "h-16 sm:h-[76px]"
                 }`}
               >
                 <SearchIcon
@@ -975,7 +985,7 @@ const Search = () => {
                   spellCheck={false}
                   enterKeyHint="search"
                   placeholder="Search songs, artists, albums or a mood"
-                  className="sr-input min-w-0 flex-1 bg-transparent text-base font-medium outline-none sm:text-lg"
+                  className="sr-input min-w-0 flex-1 bg-transparent text-[15px] font-medium outline-none sm:text-lg"
                   style={{ color: IVORY }}
                   value={search}
                   onChange={(e) => handleSearch(e.target.value)}
@@ -1013,7 +1023,7 @@ const Search = () => {
                   whileTap={{ scale: 0.95 }}
                   transition={{ type: "spring", stiffness: 420, damping: 22 }}
                   className={`flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-sm font-extrabold text-[#17120B] shadow-[0_10px_30px_-8px_rgba(222,195,95,0.55)] hover:brightness-110 sm:px-6 ${
-                    hasQuery ? "h-10 sm:h-11" : "h-11 sm:h-[52px]"
+                    hasQuery ? "h-10 max-sm:h-9 sm:h-11" : "h-11 sm:h-[52px]"
                   } ${FOCUS_RING}`}
                   style={{
                     background:
@@ -1127,7 +1137,11 @@ const Search = () => {
 
                       <div className="px-1">
                         {songSuggestions.map((song) => (
-                          <SongSearchCard key={song.id} item={song} />
+                          <SongSearchCard
+                            key={song.id}
+                            item={song}
+                            handleClick={() => playSuggestion(song)}
+                          />
                         ))}
                       </div>
                     </div>
@@ -1172,15 +1186,15 @@ const Search = () => {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, ease: EASE }}
-                className="mb-4 grid shrink-0 items-center gap-x-6 gap-y-3 px-1 sm:px-2 lg:grid-cols-[1fr_auto_1fr]"
+                className="mb-4 max-sm:mb-2 grid grid-cols-1 shrink-0 items-center max-sm:gap-y-2 gap-x-6 gap-y-3 px-1 sm:px-2 lg:grid-cols-[1fr_auto_1fr]"
               >
                 <div className="min-w-0 text-center lg:text-left">
                   <h2
-                    className="truncate text-[26px] leading-none sm:text-[32px]"
+                    className="truncate text-[26px] leading-none max-sm:text-[20px] max-sm:leading-snug sm:text-[32px]"
                     style={{ ...SERIF, color: IVORY }}
                   >
                     <span
-                      className="mr-3 align-middle text-[10px] font-extrabold uppercase tracking-[0.26em]"
+                      className="mr-3 max-sm:mr-2 align-middle text-[10px] font-extrabold uppercase tracking-[0.26em]"
                       style={{ ...SANS, color: GOLD }}
                     >
                       Results for
@@ -1191,7 +1205,7 @@ const Search = () => {
                   
                 </div>
 
-                <div className="flex justify-center">
+                <div className="flex min-w-0 justify-center">
                   <TypeTabs value={type} onChange={handleTypeChange} />
                 </div>
 
@@ -1214,13 +1228,13 @@ const Search = () => {
               {/* The results live inside one bordered frame (outer border,
                   dashed inner border). It takes the rest of the screen and the
                   list scrolls inside it. */}
-              <div className="relative min-h-0 flex-1 rounded-[28px] border border-white/10 bg-[linear-gradient(135deg,rgba(255,255,255,0.045),rgba(255,255,255,0.012)_65%,rgba(222,195,95,0.045))] p-2 shadow-[0_24px_80px_-30px_rgba(0,0,0,0.8)] sm:rounded-[32px] sm:p-3">
+              <div className="relative min-h-0 flex-1 rounded-[28px] border border-white/10 bg-[linear-gradient(135deg,rgba(255,255,255,0.045),rgba(255,255,255,0.012)_65%,rgba(222,195,95,0.045))] p-1 max-sm:rounded-none max-sm:border-0 max-sm:bg-none max-sm:p-0 max-sm:shadow-none shadow-[0_24px_80px_-30px_rgba(0,0,0,0.8)] sm:rounded-[32px] sm:p-3">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#DEC35F]/55 to-transparent"
                 />
 
-                <div className="relative h-[90%] overflow-hidden rounded-[20px] border border-dashed border-white/[0.09] sm:rounded-[24px]">
+                <div className="relative h-full overflow-hidden lg:h-[90%] rounded-[20px] border border-dashed border-white/[0.09] max-sm:rounded-none max-sm:border-0 sm:rounded-[24px]">
                 <div className="absolute inset-0">
                   {type === "songs" && (
                     <SearchSong

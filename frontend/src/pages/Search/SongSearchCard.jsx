@@ -209,7 +209,7 @@ const SongSearchCard = React.memo(({ item, handleClick, inRow = false }) => {
       aria-current={isPlaying ? "true" : undefined}
       onClick={() => handleClick?.()}
       onKeyDown={handleKeyDown}
-      className={`group relative flex w-full min-w-0 h-24 sm:h-[104px] lg:h-[92px] items-center gap-3 overflow-hidden rounded-xl px-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEC35F]/70 sm:gap-5 sm:px-3 lg:gap-4 active:bg-white/[0.08] ${
+      className={`group relative flex w-full min-w-0 h-[82px] sm:h-[104px] lg:h-[92px] items-center gap-2.5 overflow-hidden rounded-xl px-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DEC35F]/70 sm:gap-5 sm:px-3 lg:gap-4 active:bg-white/[0.08] ${
         clickable ? "cursor-pointer" : ""
       } ${isPlaying && !inRow ? "bg-[#DEC35F]/[0.09]" : ""}`}
     >
@@ -223,7 +223,7 @@ const SongSearchCard = React.memo(({ item, handleClick, inRow = false }) => {
       />
 
       {/* Artwork */}
-      <div className={`relative flex h-[72px] w-[72px] ${isPlaying ? "lg:!shadow-[0_0_20px_rgba(222,195,95,0.45)]" : "lg:group-hover:shadow-[0_0_18px_rgba(222,195,95,0.3)]"} shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#181818] shadow-[0_8px_20px_rgba(0,0,0,0.45)] ring-1 ring-white/10 sm:h-20 sm:w-20 lg:h-[68px] lg:w-[68px]`}>
+      <div className={`relative flex h-[60px] w-[60px] ${isPlaying ? "lg:!shadow-[0_0_20px_rgba(222,195,95,0.45)]" : "lg:group-hover:shadow-[0_0_18px_rgba(222,195,95,0.3)]"} shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#181818] shadow-[0_8px_20px_rgba(0,0,0,0.45)] ring-1 ring-white/10 sm:h-20 sm:w-20 lg:h-[68px] lg:w-[68px]`}>
         {thumbnail ? (
           <img
             key={thumbnail}
@@ -252,7 +252,7 @@ const SongSearchCard = React.memo(({ item, handleClick, inRow = false }) => {
       {/* Title and metadata */}
       <div className="min-w-0 flex-1 py-0.5">
         <MarqueeText
-          className={`text-[15px] font-semibold leading-6 tracking-[-0.01em] sm:text-[17px] lg:text-base ${
+          className={`text-sm font-semibold leading-5 sm:leading-6 tracking-[-0.01em] sm:text-[17px] lg:text-base ${
             isPlaying ? "text-[#DEC35F]" : "text-[#f4f2ea]"
           }`}
         >
@@ -260,13 +260,13 @@ const SongSearchCard = React.memo(({ item, handleClick, inRow = false }) => {
         </MarqueeText>
 
         {metadata.length > 0 && (
-          <MarqueeText className="mt-1.5 text-[13px] leading-5 font-medium text-white/65 sm:text-sm lg:mt-1">
+          <MarqueeText className="mt-1 text-xs leading-[18px] sm:mt-1.5 sm:leading-5 font-medium text-white/65 sm:text-sm lg:mt-1">
             {metadata.map(renderMetadataItem)}
           </MarqueeText>
         )}
 
         {plays && (
-          <div className="mt-1.5 flex items-center gap-1.5 text-xs font-normal leading-4 lg:mt-1 tracking-wide text-white/45">
+          <div className="mt-1 flex items-center gap-1.5 text-[11px] font-normal leading-4 sm:mt-1.5 sm:text-xs lg:mt-1 tracking-wide text-white/45">
             <Headphones size={12} strokeWidth={1.7} />
             <span>{plays}</span>
           </div>
@@ -275,7 +275,7 @@ const SongSearchCard = React.memo(({ item, handleClick, inRow = false }) => {
 
       {/* Duration */}
       {duration && (
-        <span className="shrink-0 text-xs font-medium tabular-nums text-white/55 sm:text-[13px]">
+        <span className="shrink-0 text-[11px] font-medium tabular-nums text-white/55 sm:text-[13px]">
           {duration}
         </span>
       )}
