@@ -214,7 +214,7 @@ const GLOBAL = ["Taylor Swift", "The Weeknd", "Ed Sheeran", "Billie Eilish", "BT
 
 const RAILS = [
   { kind: "quick", title: "Recommended for today", q: "trending Hindi songs" },
-  { kind: "rank", title: "Top 10 songs in India", q: "top songs India this week" },
+  { kind: "rank", title: "Top 10 songs in India", q: "top songs in India this week" },
   { kind: "rank", title: "Top 10 songs worldwide", q: "global top hits" },
   { kind: "people", title: "Top 10 artists in India", names: INDIA, ranked: true },
   { kind: "people", title: "Top 10 artists worldwide", names: GLOBAL, ranked: true },
